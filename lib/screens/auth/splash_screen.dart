@@ -50,8 +50,8 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
               scale: Tween<double>(begin: 0.8, end: 1).animate(fade),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(34),
-                  child: Image.asset('assets/app_icon.png', width: 108, height: 108),
+                  borderRadius: BorderRadius.circular(28),
+                  child: Image.asset('assets/app_icon.png', width: 112, height: 112),
                 ),
                 const SizedBox(height: 24),
                 const Text('NetWorth',

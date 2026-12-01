@@ -48,9 +48,13 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Form(
                 key: _formKey,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.asset('assets/app_icon.png', width: 72, height: 72),
+                  // Column stretch kullandığı için logo Center ile sarmalanıyor,
+                  // yoksa köşe yuvarlatması tüm genişliğe yayılıyor.
+                  Center(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: Image.asset('assets/app_icon.png', width: 76, height: 76),
+                    ),
                   ),
                   const SizedBox(height: 28),
                   const Text('Tekrar hoş geldin',
