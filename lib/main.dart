@@ -6,17 +6,8 @@ import 'package:intl/intl.dart';
 import 'core/app_router.dart';
 import 'core/app_theme.dart';
 
-/// ---------------------------------------------------------------
-/// NetWorth - Kisisel Varlik ve Butce Yonetim Uygulamasi
-/// Bilgisayar Muhendisligi - Mobil Programlama Donem Projesi
-///
-/// Uygulamanin giris noktasi. Burada yapilan 3 is var:
-///  1) Turkce tarih/para bicimlendirmesini hazirlamak,
-///  2) Koyu temayi uygulamak,
-///  3) Acilis ekranini ve rota tablosunu tanimlamak.
-/// ---------------------------------------------------------------
 void main() {
-  // intl paketinin Turkce tarih verilerini yukler (1 Ocak, Pazartesi...).
+  // intl'in Türkçe tarih verilerini yükler (Ocak, Pazartesi...)
   initializeDateFormatting('tr_TR', null);
   Intl.defaultLocale = 'tr_TR';
   runApp(const NetWorthApp());
@@ -30,9 +21,8 @@ class NetWorthApp extends StatelessWidget {
     return MaterialApp(
       title: 'NetWorth',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
-      themeMode: ThemeMode.dark,
-      // Uygulama dili Turkce; takvim ve diyaloglar da Turkce gelir.
+      theme: AppTheme.light,
+      themeMode: ThemeMode.light,
       locale: const Locale('tr', 'TR'),
       supportedLocales: const [Locale('tr', 'TR'), Locale('en', 'US')],
       localizationsDelegates: const [

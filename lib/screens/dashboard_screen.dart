@@ -9,23 +9,16 @@ import '../widgets/charts.dart';
 import '../widgets/common.dart';
 import 'bills/bill_list_screen.dart';
 
-/// EKRAN 4 - ANA SAYFA (DASHBOARD)
-/// Kullanicinin finansal durumunun tek bakista ozeti:
-///  - Net deger karti (varlik - borc) ve 6 aylik trend
-///  - Toplam varlik / toplam borc / aylik abonelik / odenmemis fatura
-///  - Varlik dagilimi halka grafigi
-///  - Yaklasan odemeler (fatura + abonelik + taksit birlesik)
-///  - Hizli erisim kisayollari
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final store = AppStore.instance;
-    // AppStore bir ChangeNotifier; veri degisince bu ekran kendini yeniler.
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
+        // Ana sayfada sadece en yakın 4 ödeme gösteriliyor.
         final upcoming = store.upcomingPayments.take(4).toList();
         final breakdown = {
           for (final e in store.assetBreakdown.entries) e.key.label: e.value
@@ -45,7 +38,6 @@ class DashboardScreen extends StatelessWidget {
               ],
             ),
             actions: [
-              // Okunmamis bildirim sayisini rozet olarak gosterir.
               Stack(children: [
                 IconButton(
                   icon: const Icon(Icons.notifications_outlined),
@@ -81,7 +73,6 @@ class DashboardScreen extends StatelessWidget {
               children: [
                 _NetWorthCard(store: store),
                 const SizedBox(height: 16),
-                // --- 2x2 ozet kutulari ---
                 Row(children: [
                   Expanded(
                     child: StatTile(
@@ -127,7 +118,6 @@ class DashboardScreen extends StatelessWidget {
                 ]),
                 const SizedBox(height: 24),
 
-                // --- Varlik dagilimi ---
                 SectionHeader(
                   title: 'Varlık Dağılımı',
                   actionLabel: 'Tümü',
@@ -149,7 +139,6 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // --- Yaklasan odemeler ---
                 SectionHeader(
                   title: 'Yaklaşan Ödemeler',
                   actionLabel: 'Takvim',
@@ -168,7 +157,6 @@ class DashboardScreen extends StatelessWidget {
                     )),
                 const SizedBox(height: 14),
 
-                // --- Hizli erisim ---
                 const SectionHeader(title: 'Hızlı Erişim'),
                 GridView.count(
                   crossAxisCount: 4,
@@ -207,7 +195,6 @@ class DashboardScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
 
-                // --- Aylik gelir / gider ---
                 SectionHeader(
                   title: 'Bu Ayın Özeti',
                   actionLabel: 'Detay',
@@ -261,7 +248,6 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
-/// Dashboard'in en ustundeki net deger karti (gradyanli).
 class _NetWorthCard extends StatelessWidget {
   final AppStore store;
   const _NetWorthCard({required this.store});
@@ -276,38 +262,43 @@ class _NetWorthCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+  border: Border.all(color: AppColors.primaryDark.withValues(alpha: 0.35)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           const Text('NET DEĞER',
               style: TextStyle(
-                  color: AppColors.textSecondary,
+                  color: AppColors.onHeroMuted,
                   fontSize: 11,
                   letterSpacing: 1.4,
                   fontWeight: FontWeight.w700)),
           const Spacer(),
-          ChangeChip(pct: growth),
+          ChangeChip(pct: growth, onDark: true),
         ]),
         const SizedBox(height: 10),
         Text(Fmt.money(store.netWorth),
             style: const TextStyle(
-                fontSize: 34, fontWeight: FontWeight.w800, letterSpacing: -1)),
+                fontSize: 34,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -1,
+                color: AppColors.onHero)),
         const SizedBox(height: 4),
         Text('Son 6 ayda ${Fmt.money(last - first)} arttı',
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+            style: const TextStyle(color: AppColors.onHeroMuted, fontSize: 13)),
         const SizedBox(height: 8),
         TrendLineChart(
           values: store.netWorthHistory,
           labels: store.last6Months,
           height: 150,
+          color: AppColors.onHero,
+          labelColor: AppColors.onHeroMuted,
+          gridColor: AppColors.onHero.withValues(alpha: 0.22),
         ),
       ]),
     );
   }
 }
 
-/// Hizli erisim kutusu.
 class _QuickAction extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -332,7 +323,6 @@ class _QuickAction extends StatelessWidget {
   }
 }
 
-/// "Gelir / Gider / Kalan" satiri.
 class _SummaryRow extends StatelessWidget {
   final String label;
   final String value;

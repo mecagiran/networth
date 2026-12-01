@@ -8,10 +8,6 @@ import '../../data/models/models.dart';
 import '../../widgets/common.dart';
 import 'debt_detail_screen.dart';
 
-/// EKRAN 8 - BORÇLARIM
-/// Kredi, kredi karti ve taksitli borclari listeler. Her satirda
-/// odeme ilerlemesi (kac taksit odendi) gorulur. Ustteki kartta
-/// toplam kalan borc ve aylik toplam taksit yuku yer alir.
 class DebtListScreen extends StatelessWidget {
   final bool embedded;
   const DebtListScreen({super.key, this.embedded = false});
@@ -41,7 +37,6 @@ class DebtListScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
             children: [
-              // --- Kalan borc ozeti ---
               AppCard(
                 padding: const EdgeInsets.all(18),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -112,7 +107,7 @@ class DebtListScreen extends StatelessWidget {
               ? FloatingActionButton(
                   onPressed: () => Navigator.pushNamed(context, AppRoutes.debtForm),
                   backgroundColor: AppColors.primary,
-                  foregroundColor: const Color(0xFF04231B),
+                  foregroundColor: AppColors.onPrimary,
                   child: const Icon(Icons.add),
                 )
               : null,
@@ -122,13 +117,13 @@ class DebtListScreen extends StatelessWidget {
   }
 }
 
-/// Borc liste satiri: kalan tutar, taksit sayaci ve ilerleme cubugu.
 class _DebtRow extends StatelessWidget {
   final Debt debt;
   const _DebtRow({required this.debt});
 
   @override
   Widget build(BuildContext context) {
+    // 7 günden az kaldıysa tarih sarı gösterilir.
     final soon = debt.nextDueDate.difference(DateTime.now()).inDays <= 7;
     return AppCard(
       onTap: () => Navigator.push(

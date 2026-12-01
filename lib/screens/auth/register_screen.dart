@@ -4,10 +4,6 @@ import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../data/app_store.dart';
 
-/// EKRAN 3 - KAYIT OL (REGISTER)
-/// Ad-soyad, e-posta, sifre ve sifre tekrari alanlarini dogrular.
-/// Sifre tekrari eslesmezse hata verir; kullanim kosulu onaylanmadan
-/// kayit butonu calismaz.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -48,7 +44,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     Navigator.pushNamedAndRemoveUntil(context, AppRoutes.shell, (r) => false);
   }
 
-  /// Sifre guclulugunu 0-1 arasi bir degere cevirir (gorsel gosterge icin).
+  /// Şifre gücü: uzunluk + büyük harf + rakam.
   double get _strength {
     final p = _passCtrl.text;
     double s = 0;
@@ -168,7 +164,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2.5, color: Color(0xFF04231B)))
+                                strokeWidth: 2.5, color: AppColors.onPrimary))
                         : const Text('Hesap Oluştur'),
                   ),
                   const SizedBox(height: 12),

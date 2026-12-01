@@ -7,12 +7,6 @@ import '../../data/models/models.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 16 - RAPORLAR VE ANALİZ
-/// Uc grafik icerir:
-///  1) Net deger trendi (cizgi)
-///  2) Aylik gelir-gider karsilastirmasi (ikili cubuk)
-///  3) Varlik dagilimi (halka)
-/// Altta en buyuk gider kalemleri ve finansal saglik puani yer alir.
 class ReportsScreen extends StatefulWidget {
   const ReportsScreen({super.key});
 
@@ -27,7 +21,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
   @override
   Widget build(BuildContext context) {
     final store = AppStore.instance;
-    // Secilen araliga gore veri dilimi alinir (3 ay / 6 ay / 1 yil).
     final count = _range == 0 ? 3 : 6;
     final history = store.netWorthHistory.sublist(store.netWorthHistory.length - count);
     final labels = store.last6Months.sublist(store.last6Months.length - count);
@@ -36,7 +29,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     final breakdown = {for (final e in store.assetBreakdown.entries) e.key.label: e.value};
 
-    // En buyuk gider kalemleri (taksit + abonelik + fatura).
     final expenses = <String, double>{
       'Kredi/Taksit': store.monthlyDebtPayment,
       'Abonelikler': store.monthlySubscriptionCost,
@@ -44,7 +36,7 @@ class _ReportsScreenState extends State<ReportsScreen> {
     };
     final totalExpense = expenses.values.fold(0.0, (a, b) => a + b);
 
-    // Basit bir finansal saglik puani: borc/varlik oranina gore.
+    // Borç/varlık oranından basit bir sağlık puanı.
     final ratio = store.totalAssets == 0 ? 1.0 : store.totalDebts / store.totalAssets;
     final score = ((1 - ratio) * 100).clamp(0, 100).toDouble();
 
@@ -60,7 +52,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           const SizedBox(height: 20),
 
-          // --- 1) Net deger trendi ---
           const SectionHeader(title: 'Net Değer Trendi'),
           AppCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -79,7 +70,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           const SizedBox(height: 22),
 
-          // --- 2) Gelir / gider ---
           const SectionHeader(title: 'Gelir - Gider Karşılaştırması'),
           AppCard(
             child: Column(children: [
@@ -101,7 +91,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           const SizedBox(height: 22),
 
-          // --- 3) Varlik dagilimi ---
           const SectionHeader(title: 'Varlık Dağılımı'),
           AppCard(
             child: Column(children: [
@@ -119,7 +108,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           const SizedBox(height: 22),
 
-          // --- Gider kalemleri ---
           const SectionHeader(title: 'Aylık Sabit Giderler'),
           AppCard(
             child: Column(
@@ -153,7 +141,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
           ),
           const SizedBox(height: 22),
 
-          // --- Finansal saglik puani ---
           const SectionHeader(title: 'Finansal Sağlık Puanı'),
           AppCard(
             padding: const EdgeInsets.all(20),

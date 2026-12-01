@@ -2,20 +2,12 @@ import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import 'models/models.dart';
 
-/// ---------------------------------------------------------------
-/// APP STORE  (basit state yonetimi)
-/// Veritabani entegrasyonu henuz yok; bu sinif tum mock verileri
-/// bellekte tutar ve ChangeNotifier sayesinde ekranlari gunceller.
-/// Ekle / sil / odendi isaretle islemleri gercekten calisir.
-/// Ileride sadece bu dosyanin govdesi Firestore cagrilariyla
-/// degistirilecek, ekranlara dokunulmayacak.
-/// ---------------------------------------------------------------
+/// Uygulamanın tek veri kaynağı. Veritabanı bağlanana kadar tüm kayıtlar
+/// burada bellekte tutulur.
 class AppStore extends ChangeNotifier {
   AppStore._();
   static final AppStore instance = AppStore._();
 
-  /// InheritedNotifier yerine statik erisim: her ekran AppStore.instance
-  /// uzerinden ayni veri kaynagini okur.
   AppUser user = const AppUser(
     fullName: 'Melike & Buse',
     email: 'melikebuse@networth.app',
@@ -27,7 +19,6 @@ class AppStore extends ChangeNotifier {
   bool biometricEnabled = false;
   String currency = '₺ TRY';
 
-  // ------------------------- VARLIKLAR -------------------------
   final List<Asset> assets = [
     Asset(
       id: 'a1',
@@ -85,7 +76,6 @@ class AppStore extends ChangeNotifier {
     ),
   ];
 
-  // -------------------------- BORÇLAR --------------------------
   final List<Debt> debts = [
     Debt(
       id: 'd1',
@@ -135,7 +125,6 @@ class AppStore extends ChangeNotifier {
     ),
   ];
 
-  // ------------------------ ABONELİKLER ------------------------
   final List<Subscription> subscriptions = [
     Subscription(
       id: 's1',
@@ -200,7 +189,6 @@ class AppStore extends ChangeNotifier {
     ),
   ];
 
-  // ------------------------- FATURALAR -------------------------
   final List<Bill> bills = [
     Bill(
       id: 'b1',
@@ -258,7 +246,6 @@ class AppStore extends ChangeNotifier {
     ),
   ];
 
-  // ------------------------ BİLDİRİMLER ------------------------
   final List<AppNotification> notifications = [
     AppNotification(
       title: 'İnternet faturası gecikti',
@@ -294,13 +281,11 @@ class AppStore extends ChangeNotifier {
     ),
   ];
 
-  /// Son 6 ayin net deger gecmisi -> Dashboard ve Raporlar grafikleri.
   final List<double> netWorthHistory = [1180000, 1215000, 1268000, 1301000, 1372000, 1448000];
   final List<String> last6Months = ['Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
   final List<double> monthlyIncome = [32000, 32000, 35000, 35000, 38000, 38000];
   final List<double> monthlyExpense = [24300, 27100, 22800, 29400, 25600, 23900];
 
-  // ------------------------ HESAPLAMALAR ------------------------
   double get totalAssets => assets.fold(0.0, (s, a) => s + a.value);
   double get totalDebts => debts.fold(0.0, (s, d) => s + d.remaining);
   double get netWorth => totalAssets - totalDebts;
@@ -312,7 +297,6 @@ class AppStore extends ChangeNotifier {
   double get monthlyDebtPayment => debts.fold(0.0, (s, d) => s + d.monthlyPayment);
   int get unreadNotificationCount => notifications.where((n) => n.unread).length;
 
-  /// Varlik turune gore toplam -> pasta grafik verisi.
   Map<AssetType, double> get assetBreakdown {
     final map = <AssetType, double>{};
     for (final a in assets) {
@@ -321,8 +305,7 @@ class AppStore extends ChangeNotifier {
     return map;
   }
 
-  /// Onumuzdeki 30 gun icinde odenecek her sey (fatura + abonelik + taksit),
-  /// tarihe gore sirali. Dashboard'daki "Yaklasan Odemeler" listesi.
+  /// Fatura, abonelik ve kredi taksitlerini tek listede toplayıp tarihe göre sıralar.
   List<UpcomingPayment> get upcomingPayments {
     final list = <UpcomingPayment>[];
     for (final b in bills.where((b) => !b.isPaid)) {
@@ -339,7 +322,6 @@ class AppStore extends ChangeNotifier {
     return list;
   }
 
-  // -------------------------- İŞLEMLER --------------------------
   void login() {
     isLoggedIn = true;
     notifyListeners();
@@ -399,7 +381,6 @@ class AppStore extends ChangeNotifier {
   String newId() => DateTime.now().microsecondsSinceEpoch.toString();
 }
 
-/// Dashboard'daki birlesik odeme takvimi satiri.
 class UpcomingPayment {
   final String title;
   final String subtitle;

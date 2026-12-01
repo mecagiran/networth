@@ -2,10 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import '../core/formatters.dart';
 
-/// Tum ekranlarda tekrar kullanilan kucuk arayuz parcalari.
-/// Amac: ayni gorsel dili tek yerden yonetmek ve kod tekrarini onlemek.
-
-/// Yuvarlak kenarli, ince cerceveli standart kart.
+/// Tekrar eden kart görünümü.
 class AppCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -40,7 +37,6 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// Bolum basligi + sagda opsiyonel "Tümü" aksiyonu.
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? actionLabel;
@@ -72,7 +68,6 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-/// Yuvarlak renkli ikon kutusu (liste satirlarinin solunda).
 class IconBadge extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -93,19 +88,19 @@ class IconBadge extends StatelessWidget {
   }
 }
 
-/// "+%8,1" seklinde yesil/kirmizi degisim etiketi.
 class ChangeChip extends StatelessWidget {
   final double pct;
-  const ChangeChip({super.key, required this.pct});
+  final bool onDark;
+  const ChangeChip({super.key, required this.pct, this.onDark = false});
 
   @override
   Widget build(BuildContext context) {
     final up = pct >= 0;
-    final c = up ? AppColors.primary : AppColors.danger;
+    final c = onDark ? AppColors.onHero : (up ? AppColors.primary : AppColors.danger);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.15),
+        color: c.withValues(alpha: onDark ? 0.22 : 0.15),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -118,7 +113,6 @@ class ChangeChip extends StatelessWidget {
   }
 }
 
-/// Ikili ozet kutusu (Toplam Varlik / Toplam Borc gibi).
 class StatTile extends StatelessWidget {
   final String label;
   final String value;
@@ -163,7 +157,6 @@ class StatTile extends StatelessWidget {
   }
 }
 
-/// Liste bos oldugunda gosterilen bilgilendirme.
 class EmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -190,7 +183,6 @@ class EmptyState extends StatelessWidget {
   }
 }
 
-/// Ilerleme cubugu (borc odeme orani, butce kullanimi).
 class ProgressBar extends StatelessWidget {
   final double value;
   final Color color;
@@ -211,7 +203,6 @@ class ProgressBar extends StatelessWidget {
   }
 }
 
-/// Filtre amacli yatay secim cipi.
 class FilterChipBar extends StatelessWidget {
   final List<String> items;
   final int selected;
@@ -241,7 +232,7 @@ class FilterChipBar extends StatelessWidget {
               ),
               child: Text(items[i],
                   style: TextStyle(
-                    color: sel ? const Color(0xFF04231B) : AppColors.textSecondary,
+                    color: sel ? AppColors.onPrimary : AppColors.textSecondary,
                     fontWeight: FontWeight.w600,
                     fontSize: 13,
                   )),
@@ -253,7 +244,6 @@ class FilterChipBar extends StatelessWidget {
   }
 }
 
-/// Odeme / hareket satiri (fatura, abonelik, taksit listelerinde).
 class PaymentRow extends StatelessWidget {
   final IconData icon;
   final Color color;

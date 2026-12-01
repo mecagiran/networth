@@ -9,12 +9,8 @@ import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
 import 'asset_detail_screen.dart';
 
-/// EKRAN 5 - VARLIKLARIM
-/// Tum varliklari listeler, kategoriye gore filtreler ve ustte
-/// toplam varlik degerini gosterir. Satira dokununca detay ekranina,
-/// sagdaki + butonuyla varlik ekleme formuna gider.
 class AssetListScreen extends StatefulWidget {
-  /// Alt menu sekmesi olarak acildiginda geri tusu gosterilmez.
+  /// Alt menü sekmesi olarak açıldığında geri tuşu gösterilmez.
   final bool embedded;
   const AssetListScreen({super.key, this.embedded = false});
 
@@ -25,7 +21,6 @@ class AssetListScreen extends StatefulWidget {
 class _AssetListScreenState extends State<AssetListScreen> {
   int _filter = 0;
 
-  /// Filtre cubugundaki secenekler: Tumu + varlik turleri.
   List<String> get _filters => ['Tümü', ...AssetType.values.map((t) => t.label)];
 
   @override
@@ -34,7 +29,7 @@ class _AssetListScreenState extends State<AssetListScreen> {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
-        // Secili filtreye gore listeyi daralt.
+        // Seçili filtreye göre listeyi daralt.
         final list = _filter == 0
             ? store.assets
             : store.assets.where((a) => a.type == AssetType.values[_filter - 1]).toList();
@@ -56,7 +51,6 @@ class _AssetListScreenState extends State<AssetListScreen> {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
             children: [
-              // --- Toplam deger karti + mini trend ---
               AppCard(
                 padding: const EdgeInsets.all(18),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -104,7 +98,7 @@ class _AssetListScreenState extends State<AssetListScreen> {
               ? FloatingActionButton(
                   onPressed: () => Navigator.pushNamed(context, AppRoutes.assetForm),
                   backgroundColor: AppColors.primary,
-                  foregroundColor: const Color(0xFF04231B),
+                  foregroundColor: AppColors.onPrimary,
                   child: const Icon(Icons.add),
                 )
               : null,
@@ -114,7 +108,6 @@ class _AssetListScreenState extends State<AssetListScreen> {
   }
 }
 
-/// Varlik liste satiri: ikon, ad, tur, deger, degisim ve mini grafik.
 class _AssetRow extends StatelessWidget {
   final Asset asset;
   const _AssetRow({required this.asset});
@@ -141,7 +134,6 @@ class _AssetRow extends StatelessWidget {
                 style: TextStyle(color: asset.type.color, fontSize: 12, fontWeight: FontWeight.w600)),
           ]),
         ),
-        // Satirin sagindaki kucuk trend grafigi (son 6 ay).
         if (asset.history.length > 1)
           SizedBox(
             width: 56,

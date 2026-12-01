@@ -3,10 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import '../core/formatters.dart';
 
-/// Grafik bilesenleri. fl_chart paketi uzerine kurulu, projenin
-/// renk paletiyle uyumlu sarmalayicilar.
-
-/// Varlik dagilimi icin halka (donut) grafik + ortasinda toplam.
+/// fl_chart üzerine, projenin renkleriyle yazılmış sarmalayıcılar.
 class DonutChart extends StatelessWidget {
   final Map<String, double> data;
   final List<Color> colors;
@@ -58,7 +55,6 @@ class DonutChart extends StatelessWidget {
   }
 }
 
-/// Grafik altindaki renk-etiket aciklama listesi.
 class ChartLegend extends StatelessWidget {
   final Map<String, double> data;
   final List<Color> colors;
@@ -102,18 +98,21 @@ class ChartLegend extends StatelessWidget {
   }
 }
 
-/// Net deger / varlik degeri trendi icin alan dolgulu cizgi grafik.
 class TrendLineChart extends StatelessWidget {
   final List<double> values;
   final List<String> labels;
   final Color color;
   final double height;
+  final Color? labelColor;
+  final Color? gridColor;
   const TrendLineChart({
     super.key,
     required this.values,
     required this.labels,
     this.color = AppColors.primary,
     this.height = 180,
+    this.labelColor,
+    this.gridColor,
   });
 
   @override
@@ -122,6 +121,8 @@ class TrendLineChart extends StatelessWidget {
     final minV = values.reduce((a, b) => a < b ? a : b);
     final maxV = values.reduce((a, b) => a > b ? a : b);
     final pad = (maxV - minV) == 0 ? maxV * 0.1 + 1 : (maxV - minV) * 0.25;
+    final lblColor = labelColor ?? AppColors.textMuted;
+    final grdColor = gridColor ?? AppColors.border;
     return SizedBox(
       height: height,
       child: LineChart(
@@ -132,8 +133,7 @@ class TrendLineChart extends StatelessWidget {
             show: true,
             drawVerticalLine: false,
             horizontalInterval: (maxV - minV + 2 * pad) / 3,
-            getDrawingHorizontalLine: (_) =>
-                const FlLine(color: AppColors.border, strokeWidth: 1),
+            getDrawingHorizontalLine: (_) => FlLine(color: grdColor, strokeWidth: 1),
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
@@ -147,7 +147,7 @@ class TrendLineChart extends StatelessWidget {
                 maxIncluded: false,
                 interval: (maxV - minV + 2 * pad) / 3,
                 getTitlesWidget: (v, _) => Text(Fmt.compact(v),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                    style: TextStyle(color: lblColor, fontSize: 10)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -161,7 +161,7 @@ class TrendLineChart extends StatelessWidget {
                   return Padding(
                     padding: const EdgeInsets.only(top: 6),
                     child: Text(labels[i],
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                        style: TextStyle(color: lblColor, fontSize: 11)),
                   );
                 },
               ),
@@ -208,7 +208,6 @@ class TrendLineChart extends StatelessWidget {
   }
 }
 
-/// Gelir-gider karsilastirmasi icin ikili cubuk grafik.
 class IncomeExpenseBarChart extends StatelessWidget {
   final List<double> income;
   final List<double> expense;
@@ -290,7 +289,6 @@ class IncomeExpenseBarChart extends StatelessWidget {
   }
 }
 
-/// Liste satirlarinda kullanilan minik, eksensiz trend cizgisi.
 class MiniSparkline extends StatelessWidget {
   final List<double> values;
   final Color color;

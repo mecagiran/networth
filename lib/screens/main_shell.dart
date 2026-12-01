@@ -7,10 +7,6 @@ import 'debts/debt_list_screen.dart';
 import 'misc/profile_screen.dart';
 import 'subs/sub_list_screen.dart';
 
-/// ANA KABUK (SHELL)
-/// Alt menudeki 5 sekmeyi barindirir. IndexedStack kullanildigi icin
-/// sekme degistirince ekranlar yeniden olusturulmaz, kaydirma konumu
-/// ve form durumu korunur.
 class MainShell extends StatefulWidget {
   const MainShell({super.key});
 
@@ -21,9 +17,6 @@ class MainShell extends StatefulWidget {
 class _MainShellState extends State<MainShell> {
   int _index = 0;
 
-  /// Sekmelerde gosterilecek ekranlar.
-  /// Not: Bu ekranlar sekme icinde oldugu icin kendi AppBar'larini
-  /// "embedded: true" parametresiyle geri tusu olmadan cizer.
   final _pages = const [
     DashboardScreen(),
     AssetListScreen(embedded: true),
@@ -35,6 +28,8 @@ class _MainShellState extends State<MainShell> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      // IndexedStack: sekme değişince ekranlar yeniden oluşturulmaz,
+      // kaydırma konumu ve filtre seçimi korunur.
       body: IndexedStack(index: _index, children: _pages),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(

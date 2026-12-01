@@ -6,10 +6,6 @@ import '../../data/app_store.dart';
 import '../../data/models/models.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 10 - BORÇ EKLE
-/// Borc adi, alacakli, toplam tutar, taksit sayisi ve ilk odeme
-/// tarihi alinir. Aylik taksit tutari girilen bilgilerden otomatik
-/// hesaplanir ve formun altinda canli olarak gosterilir.
 class DebtFormScreen extends StatefulWidget {
   const DebtFormScreen({super.key});
 
@@ -37,6 +33,7 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
   double get _amount =>
       double.tryParse(_amountCtrl.text.replaceAll('.', '').replaceAll(',', '.')) ?? 0;
   int get _installments => int.tryParse(_installmentCtrl.text) ?? 1;
+  // Tutar veya taksit sayısı değişince aylık taksit anında güncellenir.
   double get _monthly => _installments == 0 ? 0 : _amount / _installments;
 
   Future<void> _pickDate() async {
@@ -132,7 +129,6 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
               },
             ),
             const SizedBox(height: 14),
-            // Tarih secici: Turkce takvim acilir.
             InkWell(
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(16),
@@ -157,7 +153,6 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            // --- Canli hesaplama ozeti ---
             AppCard(
               color: AppColors.surfaceAlt,
               child: Column(children: [

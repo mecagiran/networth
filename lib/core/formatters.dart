@@ -1,6 +1,6 @@
 import 'package:intl/intl.dart';
 
-/// Para ve tarih bicimlendirme yardimcilari (tum ekranlar bunu kullanir).
+/// Para ve tarih biçimleri tek yerde toplandı.
 class Fmt {
   static final _money = NumberFormat.currency(
     locale: 'tr_TR',
@@ -28,7 +28,7 @@ class Fmt {
   static String shortDate(DateTime d) => _shortDate.format(d);
   static String month(DateTime d) => _monthName.format(d);
 
-  /// "3 gun kaldi" / "2 gun gecti" gibi insan dilinde ifade uretir.
+  /// "3 gün kaldı" / "2 gün gecikti" şeklinde yazar.
   static String relativeDays(DateTime target) {
     final now = DateTime.now();
     final diff = DateTime(target.year, target.month, target.day)

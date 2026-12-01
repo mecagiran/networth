@@ -7,10 +7,6 @@ import '../../data/models/models.dart';
 import '../../widgets/common.dart';
 import 'bill_detail_screen.dart';
 
-/// EKRAN 14 - FATURALARIM
-/// TabBar ile "Ödenecek" ve "Ödenen" faturalari ayirir. Geciken
-/// faturalar kirmizi uyari seridiyle one cikar. Ustte odenecek
-/// toplam tutar gosterilir.
 class BillListScreen extends StatefulWidget {
   const BillListScreen({super.key});
 
@@ -34,6 +30,7 @@ class _BillListScreenState extends State<BillListScreen>
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
+        // Faturalar ödenecek / ödenen diye ikiye ayrılıp tarihe göre sıralanıyor.
         final unpaid = store.bills.where((b) => !b.isPaid).toList()
           ..sort((a, b) => a.dueDate.compareTo(b.dueDate));
         final paid = store.bills.where((b) => b.isPaid).toList()
@@ -131,7 +128,6 @@ class _BillList extends StatelessWidget {
   }
 }
 
-/// Fatura satiri: gecikmisse sol kenarda kirmizi serit cizilir.
 class _BillRow extends StatelessWidget {
   final Bill bill;
   const _BillRow({required this.bill});

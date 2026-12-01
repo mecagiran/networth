@@ -6,10 +6,6 @@ import '../../data/app_store.dart';
 import '../../data/models/models.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 9 - BORÇ DETAYI VE TAKSİT PLANI
-/// Borcun ozetini, odeme ilerlemesini ve tum taksit planini listeler.
-/// Odenen taksitler yesil tik, siradaki taksit sari saat ikonuyla
-/// isaretlenir. "Taksit Öde" butonu demo amacli bilgi mesaji verir.
 class DebtDetailScreen extends StatelessWidget {
   final Debt debt;
   const DebtDetailScreen({super.key, required this.debt});
@@ -89,7 +85,7 @@ class DebtDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
           const SectionHeader(title: 'Taksit Planı'),
-          // Taksit planini dongu ile uretir: odenmis / siradaki / bekleyen.
+          // Taksit planı, taksit sayısına göre üretilir.
           ...List.generate(debt.totalInstallments, (i) {
             final no = i + 1;
             final paid = no <= debt.paidInstallments;

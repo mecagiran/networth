@@ -6,11 +6,6 @@ import '../../data/app_store.dart';
 import '../../data/models/models.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 15 - FATURA DETAYI VE ÖDEME
-/// Fatura tutari, son odeme tarihi ve abone bilgilerini gosterir.
-/// "Ödemeyi Tamamla" butonu faturayi odendi olarak isaretler;
-/// bu islem AppStore uzerinden gercek bir durum degisikligi yapar
-/// ve liste ekranina donuldugunde fatura "Ödenen" sekmesine gecer.
 class BillDetailScreen extends StatelessWidget {
   final Bill bill;
   const BillDetailScreen({super.key, required this.bill});
@@ -21,7 +16,7 @@ class BillDetailScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
-        // Guncel durumu store'dan okur (odendi isaretlendiyse aninda yansir).
+        // Güncel durumu store'dan okur: ödendi işaretlenince anında yansır.
         final current = store.bills.firstWhere((b) => b.id == bill.id, orElse: () => bill);
         final overdue = current.isOverdue;
         return Scaffold(
@@ -49,7 +44,6 @@ class BillDetailScreen extends StatelessWidget {
                   Text(Fmt.moneyDetailed(current.amount),
                       style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w800)),
                   const SizedBox(height: 14),
-                  // Durum etiketi: Ödendi / Gecikti / Ödeme bekliyor
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                     decoration: BoxDecoration(

@@ -3,9 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 
-/// EKRAN 1 - ACILIS (SPLASH)
-/// Uygulama logosunu olcek+saydamlik animasyonuyla gosterir ve
-/// 2 saniye sonra Giris ekranina yonlendirir.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -22,7 +19,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
   @override
   void initState() {
     super.initState();
-    // 2 saniye sonra giris ekranina gec (pushReplacement: geri donus olmasin).
+    // 2 saniye sonra giriş ekranına geç; pushReplacement ile geri dönülemesin.
     Future.delayed(const Duration(milliseconds: 2000), () {
       if (mounted) Navigator.pushReplacementNamed(context, AppRoutes.login);
     });
@@ -43,7 +40,7 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF0B1120), Color(0xFF123048)],
+            colors: [Color(0xFFFFFFFF), Color(0xFFE4F3EE)],
           ),
         ),
         child: Center(
@@ -52,15 +49,17 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             child: ScaleTransition(
               scale: Tween<double>(begin: 0.8, end: 1).animate(fade),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                // Uygulama logosu (assets/app_icon.png) - launcher ikonuyla ayni gorsel.
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(26),
-                  child: Image.asset('assets/app_icon.png', width: 104, height: 104),
+                  borderRadius: BorderRadius.circular(34),
+                  child: Image.asset('assets/app_icon.png', width: 108, height: 108),
                 ),
                 const SizedBox(height: 24),
                 const Text('NetWorth',
                     style: TextStyle(
-                        fontSize: 32, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+                        fontSize: 32,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.5,
+                        color: AppColors.textPrimary)),
                 const SizedBox(height: 8),
                 const Text('Tüm paran tek ekranda',
                     style: TextStyle(color: AppColors.textSecondary, fontSize: 15)),

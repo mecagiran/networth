@@ -7,14 +7,11 @@ import '../../data/models/models.dart';
 import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 6 - VARLIK DETAYI
-/// Secilen varligin 6 aylik deger grafigini, ozet bilgilerini ve
-/// son hareketlerini gosterir. Ustteki menuden varlik silinebilir.
 class AssetDetailScreen extends StatelessWidget {
   final Asset asset;
   const AssetDetailScreen({super.key, required this.asset});
 
-  /// Mock hareket kayitlari (veritabani gelince buradan okunacak).
+  // Örnek hareket kayıtları; veritabanı gelince buradan okunacak.
   List<TxnRecord> get _transactions => [
         TxnRecord('Değer güncellemesi', asset.value * 0.04, DateTime.now().subtract(const Duration(days: 3))),
         TxnRecord('Ekleme', asset.value * 0.12, DateTime.now().subtract(const Duration(days: 18))),
@@ -30,7 +27,6 @@ class AssetDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Varlık Detayı'),
         actions: [
-          // Silme islemi once onay diyalogu gosterir.
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert),
             color: AppColors.surfaceAlt,
@@ -69,7 +65,6 @@ class AssetDetailScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          // --- Baslik karti ---
           AppCard(
             padding: const EdgeInsets.all(20),
             child: Column(children: [
@@ -110,7 +105,6 @@ class AssetDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
 
-          // --- 6 aylik deger grafigi ---
           const SectionHeader(title: 'Son 6 Ayın Değişimi'),
           AppCard(
             child: TrendLineChart(
@@ -122,7 +116,6 @@ class AssetDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
 
-          // --- Ozet bilgiler ---
           const SectionHeader(title: 'Özet'),
           AppCard(
             child: Column(children: [
@@ -153,7 +146,6 @@ class AssetDetailScreen extends StatelessWidget {
           ),
           const SizedBox(height: 22),
 
-          // --- Hareketler ---
           const SectionHeader(title: 'Son Hareketler'),
           ..._transactions.map((t) => Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -189,7 +181,6 @@ class AssetDetailScreen extends StatelessWidget {
   }
 }
 
-/// Etiket-deger satiri (ozet kartlarinda kullanilir).
 class _InfoRow extends StatelessWidget {
   final String label;
   final String value;

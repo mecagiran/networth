@@ -4,10 +4,6 @@ import '../../core/app_router.dart';
 import '../../core/app_theme.dart';
 import '../../data/app_store.dart';
 
-/// EKRAN 2 - GIRIS (LOGIN)
-/// Form dogrulamasi (bos alan / e-posta formati / sifre uzunlugu) calisir.
-/// Veritabani henuz bagli olmadigi icin dogru formatta girilen her bilgi
-/// kabul edilir ve kullanici ana ekrana alinir.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -31,10 +27,9 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _submit() async {
-    // Form gecerli degilse hata mesajlari gosterilir ve islem durur.
+    // Form geçerli değilse hata mesajları gösterilir, işlem durur.
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
-    // Sunucu beklemesini taklit eden kisa gecikme.
     await Future.delayed(const Duration(milliseconds: 600));
     AppStore.instance.login();
     if (!mounted) return;
@@ -53,10 +48,9 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Form(
                 key: _formKey,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  // Uygulama logosu - launcher ikonuyla ayni gorsel.
                   ClipRRect(
-                    borderRadius: BorderRadius.circular(18),
-                    child: Image.asset('assets/app_icon.png', width: 68, height: 68),
+                    borderRadius: BorderRadius.circular(24),
+                    child: Image.asset('assets/app_icon.png', width: 72, height: 72),
                   ),
                   const SizedBox(height: 28),
                   const Text('Tekrar hoş geldin',
@@ -96,8 +90,6 @@ class _LoginScreenState extends State<LoginScreen> {
                         (v == null || v.length < 6) ? 'Şifre en az 6 karakter olmalı' : null,
                   ),
                   const SizedBox(height: 6),
-                  // Kucuk ekranlarda tasma olmamasi icin etiket Expanded ile
-                  // esnek genislikte, buton ise sabit genisliktedir.
                   Row(children: [
                     SizedBox(
                       width: 24,
@@ -130,7 +122,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             width: 22,
                             height: 22,
                             child: CircularProgressIndicator(
-                                strokeWidth: 2.5, color: Color(0xFF04231B)))
+                                strokeWidth: 2.5, color: AppColors.onPrimary))
                         : const Text('Giriş Yap'),
                   ),
                   const SizedBox(height: 14),

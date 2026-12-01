@@ -5,10 +5,6 @@ import '../../core/formatters.dart';
 import '../../data/app_store.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 17 - ÖDEME TAKVİMİ
-/// Fatura, abonelik ve kredi taksitlerini tek takvimde birlestirir.
-/// Ay icindeki odemeli gunler nokta ile isaretlenir; bir gune
-/// dokununca o gunun odemeleri altta listelenir.
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
 
@@ -25,7 +21,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final store = AppStore.instance;
     final payments = store.upcomingPayments;
 
-    // Gun -> o gunku odemeler haritasi.
     final byDay = <int, List<UpcomingPayment>>{};
     for (final p in payments) {
       if (p.date.year == _month.year && p.date.month == _month.month) {
@@ -34,6 +29,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     }
 
     final firstWeekday = DateTime(_month.year, _month.month, 1).weekday; // 1=Pazartesi
+    // Bir sonraki ayın "sıfırıncı" günü, bu ayın son günüdür.
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
     final selectedPayments = _selected == null
         ? <UpcomingPayment>[]
@@ -47,7 +43,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 28),
         children: [
-          // --- Ay secici ---
           AppCard(
             child: Column(children: [
               Row(children: [
@@ -68,7 +63,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 ),
               ]),
               const SizedBox(height: 6),
-              // Gun basliklari
               Row(
                 children: const ['Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct', 'Pz']
                     .map((d) => Expanded(
@@ -82,7 +76,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
                     .toList(),
               ),
               const SizedBox(height: 8),
-              // Takvim izgarasi: bos hucreler + ayin gunleri
               GridView.count(
                 crossAxisCount: 7,
                 shrinkWrap: true,
@@ -176,7 +169,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
   }
 }
 
-/// Takvimdeki tek gun hucresi.
 class _DayCell extends StatelessWidget {
   final int day;
   final bool hasPayment;
@@ -211,17 +203,16 @@ class _DayCell extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: isSelected || isToday ? FontWeight.w800 : FontWeight.w500,
-                color: isSelected ? const Color(0xFF04231B) : AppColors.textPrimary,
+                color: isSelected ? AppColors.onPrimary : AppColors.textPrimary,
               )),
           const SizedBox(height: 3),
-          // Odeme olan gunlerde kucuk nokta.
           Container(
             width: 5,
             height: 5,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               color: hasPayment
-                  ? (isSelected ? const Color(0xFF04231B) : AppColors.warning)
+                  ? (isSelected ? AppColors.onPrimary : AppColors.warning)
                   : Colors.transparent,
             ),
           ),

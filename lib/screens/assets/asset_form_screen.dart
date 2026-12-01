@@ -5,9 +5,6 @@ import '../../data/app_store.dart';
 import '../../data/models/models.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 7 - VARLIK EKLE
-/// Ad, tur, deger ve not alanlariyla yeni varlik olusturur.
-/// Kaydedilen varlik AppStore'a eklenir ve liste aninda guncellenir.
 class AssetFormScreen extends StatefulWidget {
   const AssetFormScreen({super.key});
 
@@ -32,7 +29,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
 
   void _save() {
     if (!_formKey.currentState!.validate()) return;
-    // Virgullu girisi (1.250,50) dogru sayiya cevir.
+    // Türkçe sayı biçimini çevirir: "1.250,50" -> 1250.50
     final value = double.parse(_valueCtrl.text.replaceAll('.', '').replaceAll(',', '.'));
     AppStore.instance.addAsset(Asset(
       id: AppStore.instance.newId(),
@@ -61,7 +58,6 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
             const Text('Varlık türü',
                 style: TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             const SizedBox(height: 12),
-            // Tur secimi: her tur icin renkli kutu.
             GridView.count(
               crossAxisCount: 3,
               shrinkWrap: true,

@@ -5,10 +5,6 @@ import '../../core/formatters.dart';
 import '../../data/app_store.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 18 - BİLDİRİMLER
-/// Fatura gecikmesi, abonelik yenilemesi ve portfoy hareketleri
-/// gibi uyarilari listeler. Okunmamis bildirimler sol tarafta
-/// renkli noktayla isaretlenir.
 class NotificationsScreen extends StatelessWidget {
   const NotificationsScreen({super.key});
 
@@ -101,7 +97,7 @@ class NotificationsScreen extends StatelessWidget {
     );
   }
 
-  /// "3 saat önce" / "2 gün önce" seklinde gecen sureyi yazar.
+  /// "3 saat önce" / "2 gün önce" şeklinde geçen süreyi yazar.
   String _ago(DateTime d) {
     final diff = DateTime.now().difference(d);
     if (diff.inMinutes < 60) return '${diff.inMinutes} dakika önce';

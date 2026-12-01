@@ -6,10 +6,6 @@ import '../../data/app_store.dart';
 import '../../data/models/models.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 13 - ABONELİK EKLE
-/// Hazir servis onerileri (Netflix, Spotify...) tek dokunusla
-/// doldurulabilir; dilenirse manuel giris yapilir. Periyot secimi
-/// (Aylik / Yillik) SegmentedButton ile yapilir.
 class SubFormScreen extends StatefulWidget {
   const SubFormScreen({super.key});
 
@@ -29,7 +25,7 @@ class _SubFormScreenState extends State<SubFormScreen> {
 
   final _categories = ['Eğlence', 'Müzik', 'Depolama', 'Yazılım', 'Sağlık', 'Eğitim', 'Diğer'];
 
-  /// Sik kullanilan servisler icin hazir sablonlar.
+  // Sık kullanılan servisler için hazır şablonlar.
   final _presets = [
     ('Netflix', 229.99, 'Eğlence', Icons.movie_outlined, Color(0xFFE50914)),
     ('Spotify', 99.99, 'Müzik', Icons.headphones_outlined, Color(0xFF1DB954)),
@@ -154,7 +150,6 @@ class _SubFormScreenState extends State<SubFormScreen> {
               },
             ),
             const SizedBox(height: 16),
-            // Periyot secimi.
             SegmentedButton<String>(
               segments: const [
                 ButtonSegment(value: 'Aylık', label: Text('Aylık'), icon: Icon(Icons.repeat)),
@@ -171,7 +166,6 @@ class _SubFormScreenState extends State<SubFormScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            // Kategori secimi.
             DropdownButtonFormField<String>(
               initialValue: _category,
               dropdownColor: AppColors.surfaceAlt,

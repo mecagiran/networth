@@ -4,10 +4,7 @@ import '../../core/app_theme.dart';
 import '../../data/app_store.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 20 - AYARLAR
-/// Bildirim, biyometrik kilit ve para birimi gibi uygulama
-/// tercihlerini yonetir. Anahtarlarin durumu AppStore'da tutuldugu
-/// icin ekranlar arasinda gezinince secimler korunur.
+/// Anahtar durumları AppStore'da tutuluyor, ekranlar arası geçişte korunuyor.
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
@@ -105,16 +102,16 @@ class SettingsScreen extends StatelessWidget {
                   ListTile(
                     contentPadding: EdgeInsets.zero,
                     leading: const IconBadge(
-                        icon: Icons.dark_mode_outlined, color: AppColors.info, size: 40),
+                        icon: Icons.light_mode_outlined, color: AppColors.info, size: 40),
                     title: const Text('Tema',
                         style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
                     trailing: const Row(mainAxisSize: MainAxisSize.min, children: [
-                      Text('Koyu',
+                      Text('Açık',
                           style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                       Icon(Icons.chevron_right, color: AppColors.textMuted),
                     ]),
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Açık tema sonraki sürümde eklenecek.')),
+                      const SnackBar(content: Text('Koyu tema sonraki sürümde eklenecek.')),
                     ),
                   ),
                   const Divider(),

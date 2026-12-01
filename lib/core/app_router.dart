@@ -17,14 +17,8 @@ import '../screens/misc/settings_screen.dart';
 import '../screens/subs/sub_form_screen.dart';
 import '../screens/subs/sub_list_screen.dart';
 
-/// ---------------------------------------------------------------
-/// ROTA TABLOSU
-/// Ekranlar arasi gecis isimli rotalar (named routes) ile yapilir.
-/// Boylece Navigator.pushNamed(context, AppRoutes.assets) demek yeterli,
-/// ekran siniflarini her yerde import etmek gerekmez.
-/// Parametre tasiyan ekranlara (detay ekranlari) MaterialPageRoute ile
-/// dogrudan gidiyoruz; cunku arguman gecirmek daha okunur oluyor.
-/// ---------------------------------------------------------------
+/// Parametre taşımayan ekranlar isimli rotayla, detay ekranları ise
+/// MaterialPageRoute ile açılır.
 class AppRoutes {
   static const splash = '/';
   static const login = '/login';

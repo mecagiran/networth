@@ -1,14 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 
-/// ---------------------------------------------------------------
-/// MODELLER
-/// Veritabani henuz bagli olmadigi icin tum veriler bu siniflarla
-/// bellekte (mock) tutulur. Alanlar ileride Firestore/SQLite
-/// kolonlarina birebir karsilik gelecek sekilde tasarlandi.
-/// ---------------------------------------------------------------
-
-/// Varlik turleri. Her tur kendi ikonu ve rengiyle gelir.
+// Her varlık türü kendi ikonu ve rengiyle geliyor.
 enum AssetType { cash, bank, investment, crypto, realEstate, vehicle }
 
 extension AssetTypeX on AssetType {
@@ -45,10 +38,8 @@ class Asset {
   final String name;
   final AssetType type;
   final double value;
-  /// Son 30 gundeki yuzdesel degisim (+ artis, - azalis).
   final double changePct;
   final String note;
-  /// Son 6 ayin deger gecmisi -> detay ekranindaki cizgi grafik.
   final List<double> history;
 
   const Asset({
@@ -62,7 +53,6 @@ class Asset {
   });
 }
 
-/// Borc / kredi kaydi.
 class Debt {
   final String id;
   final String name;
@@ -92,13 +82,11 @@ class Debt {
   double get progress => totalAmount == 0 ? 0 : (paidAmount / totalAmount).clamp(0, 1);
 }
 
-/// Dijital abonelik (Netflix, Spotify, iCloud...).
 class Subscription {
   final String id;
   final String name;
   final String category;
   final double price;
-  /// 'Aylık' veya 'Yıllık'
   final String period;
   final DateTime nextRenewal;
   final Color color;
@@ -117,11 +105,10 @@ class Subscription {
     this.active = true,
   });
 
-  /// Yillik abonelikleri de aylik maliyete cevirir (ortak metrik).
+  /// Yıllık abonelikleri de aylık maliyete çevirir, toplamlar ortak ölçüde olsun diye.
   double get monthlyCost => period == 'Yıllık' ? price / 12 : price;
 }
 
-/// Fatura kaydi (elektrik, su, internet...).
 class Bill {
   final String id;
   final String name;
@@ -154,7 +141,6 @@ class Bill {
       );
 }
 
-/// Varlik detayinda gosterilen hareket kaydi.
 class TxnRecord {
   final String title;
   final double amount;
@@ -162,7 +148,6 @@ class TxnRecord {
   const TxnRecord(this.title, this.amount, this.date);
 }
 
-/// Bildirim kaydi.
 class AppNotification {
   final String title;
   final String body;
@@ -180,7 +165,6 @@ class AppNotification {
   });
 }
 
-/// Giris yapan kullanici.
 class AppUser {
   final String fullName;
   final String email;

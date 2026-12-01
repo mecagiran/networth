@@ -7,9 +7,6 @@ import '../../data/app_store.dart';
 import '../../widgets/common.dart';
 import '../bills/bill_list_screen.dart';
 
-/// EKRAN 19 - PROFİL
-/// Kullanici bilgileri, finansal ozet ve diger ekranlara giden
-/// menu baglantilari. En altta cikis yapma islemi bulunur.
 class ProfileScreen extends StatelessWidget {
   final bool embedded;
   const ProfileScreen({super.key, this.embedded = false});
@@ -35,7 +32,6 @@ class ProfileScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
             children: [
-              // --- Kullanici karti ---
               AppCard(
                 padding: const EdgeInsets.all(20),
                 child: Column(children: [
@@ -45,13 +41,12 @@ class ProfileScreen extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: AppColors.heroGradient,
                       shape: BoxShape.circle,
-                      border: Border.all(color: AppColors.primary.withValues(alpha: 0.4), width: 2),
+                      border: Border.all(
+                          color: AppColors.primaryDark.withValues(alpha: 0.35), width: 2),
                     ),
                     child: Center(
                       child: Text(
-                        // Ad ve soyadin bas harfleri (avatar yerine).
-                        // Ad ve soyadin bas harfleri; '&' gibi harf olmayan
-                        // parcalar atlanir (orn. "Melike & Buse" -> "MB").
+                        // Ad ve soyadın baş harfleri (avatar yerine).
                         store.user.fullName
                             .trim()
                             .split(' ')
@@ -63,7 +58,7 @@ class ProfileScreen extends StatelessWidget {
                         style: const TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primary),
+                            color: AppColors.onHero),
                       ),
                     ),
                   ),
@@ -90,7 +85,6 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 16),
 
-              // --- Finansal ozet ---
               Row(children: [
                 Expanded(
                   child: StatTile(
@@ -114,7 +108,6 @@ class ProfileScreen extends StatelessWidget {
               ]),
               const SizedBox(height: 24),
 
-              // --- Menu ---
               const SectionHeader(title: 'Modüller'),
               AppCard(
                 padding: EdgeInsets.zero,
@@ -222,7 +215,6 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-/// Profil menusundeki tek satir.
 class _MenuItem extends StatelessWidget {
   final IconData icon;
   final Color color;

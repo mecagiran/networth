@@ -9,10 +9,6 @@ import '../../widgets/charts.dart';
 import '../../widgets/common.dart';
 import 'sub_detail_screen.dart';
 
-/// EKRAN 11 - ABONELİKLERİM
-/// Dijital abonelikleri (Netflix, Spotify, iCloud...) listeler.
-/// Ustte aylik ve yillik toplam maliyet, altta kategori dagilimi
-/// halka grafigi bulunur. Pasif abonelikler soluk gosterilir.
 class SubListScreen extends StatefulWidget {
   final bool embedded;
   const SubListScreen({super.key, this.embedded = false});
@@ -31,7 +27,6 @@ class _SubListScreenState extends State<SubListScreen> {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
-        // Filtreleme: aktif / pasif / yillik odeme periyodu.
         final all = store.subscriptions;
         final list = switch (_filter) {
           1 => all.where((s) => s.active).toList(),
@@ -40,7 +35,7 @@ class _SubListScreenState extends State<SubListScreen> {
           _ => all,
         };
 
-        // Kategori bazli aylik maliyet -> halka grafik verisi.
+        // Kategori bazlı aylık maliyet; yıllık abonelikler de aylığa çevriliyor.
         final byCategory = <String, double>{};
         for (final s in all.where((s) => s.active)) {
           byCategory[s.category] = (byCategory[s.category] ?? 0) + s.monthlyCost;
@@ -125,7 +120,7 @@ class _SubListScreenState extends State<SubListScreen> {
               ? FloatingActionButton(
                   onPressed: () => Navigator.pushNamed(context, AppRoutes.subForm),
                   backgroundColor: AppColors.primary,
-                  foregroundColor: const Color(0xFF04231B),
+                  foregroundColor: AppColors.onPrimary,
                   child: const Icon(Icons.add),
                 )
               : null,
@@ -135,7 +130,6 @@ class _SubListScreenState extends State<SubListScreen> {
   }
 }
 
-/// Abonelik liste satiri.
 class _SubRow extends StatelessWidget {
   final Subscription sub;
   const _SubRow({required this.sub});
@@ -144,7 +138,6 @@ class _SubRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final soon = sub.nextRenewal.difference(DateTime.now()).inDays <= 7;
     return Opacity(
-      // Pasif abonelikler yarisaydam gosterilir.
       opacity: sub.active ? 1 : 0.5,
       child: AppCard(
         onTap: () => Navigator.push(

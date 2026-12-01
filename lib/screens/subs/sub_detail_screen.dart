@@ -6,16 +6,13 @@ import '../../data/app_store.dart';
 import '../../data/models/models.dart';
 import '../../widgets/common.dart';
 
-/// EKRAN 12 - ABONELİK DETAYI
-/// Abonelik tutarini, yenileme tarihini, yillik maliyetini ve son
-/// 6 odeme gecmisini gosterir. Abonelik buradan iptal edilebilir.
 class SubDetailScreen extends StatelessWidget {
   final Subscription sub;
   const SubDetailScreen({super.key, required this.sub});
 
   @override
   Widget build(BuildContext context) {
-    // Gecmis odemeleri yenileme tarihinden geriye dogru uretir.
+    // Son 6 ödemeyi yenileme tarihinden geriye doğru üretir.
     final history = List.generate(6, (i) {
       final d = DateTime(sub.nextRenewal.year, sub.nextRenewal.month - (i + 1), sub.nextRenewal.day);
       return d;
