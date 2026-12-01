@@ -1,3 +1,4 @@
+// Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'package:flutter/material.dart';
 
 import '../../core/app_router.dart';
@@ -113,7 +114,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     TextButton(
                       onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Şifre sıfırlama e-postası gönderildi.')),
+                        const SnackBar(content: Text('Şifre sıfırlama bu sürümde bulunmuyor.')),
                       ),
                       child: const Text('Şifremi unuttum', style: TextStyle(fontSize: 13)),
                     ),
@@ -142,7 +143,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 14),
                   OutlinedButton.icon(
                     onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Face ID bu sürümde devre dışı.')),
+                      const SnackBar(content: Text('Biyometrik giriş bu sürümde bulunmuyor.')),
                     ),
                     icon: const Icon(Icons.fingerprint, color: AppColors.primary),
                     label: const Text('Biyometrik ile giriş'),

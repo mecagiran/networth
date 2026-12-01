@@ -1,9 +1,9 @@
+// Modül 1 — Varlık, Borç ve Raporlama | Melike Çağıran
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
 import '../../data/app_store.dart';
 import '../../data/models/models.dart';
-import '../../widgets/common.dart';
 
 class AssetFormScreen extends StatefulWidget {
   const AssetFormScreen({super.key});
@@ -128,22 +128,7 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                 alignLabelWithHint: true,
               ),
             ),
-            const SizedBox(height: 22),
-            AppCard(
-              color: AppColors.surfaceAlt,
-              child: Row(children: [
-                const IconBadge(icon: Icons.info_outline, color: AppColors.info, size: 38),
-                const SizedBox(width: 12),
-                const Expanded(
-                  child: Text(
-                    'Bu sürümde veriler cihaz belleğinde tutulur. '
-                    'Veritabanı entegrasyonu bir sonraki aşamada eklenecek.',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5, height: 1.35),
-                  ),
-                ),
-              ]),
-            ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 26),
             ElevatedButton.icon(
               onPressed: _save,
               icon: const Icon(Icons.check),

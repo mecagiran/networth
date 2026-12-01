@@ -1,3 +1,4 @@
+// Modül 1 — Varlık, Borç ve Raporlama | Melike Çağıran
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
@@ -11,15 +12,20 @@ class NotificationsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final store = AppStore.instance;
+    return AnimatedBuilder(
+      animation: store,
+      builder: (context, _) => _build(context, store),
+    );
+  }
+
+  Widget _build(BuildContext context, AppStore store) {
     final items = store.notifications;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Bildirimler'),
         actions: [
           TextButton(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Tüm bildirimler okundu olarak işaretlendi.')),
-            ),
+            onPressed: store.markAllNotificationsRead,
             child: const Text('Tümünü oku', style: TextStyle(fontSize: 13)),
           ),
           const SizedBox(width: 8),

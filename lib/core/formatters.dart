@@ -1,3 +1,4 @@
+// Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'package:intl/intl.dart';
 
 /// Para ve tarih biçimleri tek yerde toplandı.

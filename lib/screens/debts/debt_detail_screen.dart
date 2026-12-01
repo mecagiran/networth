@@ -1,3 +1,4 @@
+// Modül 1 — Varlık, Borç ve Raporlama | Melike Çağıran
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
@@ -141,12 +142,15 @@ class DebtDetailScreen extends StatelessWidget {
           }),
           const SizedBox(height: 12),
           ElevatedButton.icon(
-            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                  content: Text('Ödeme altyapısı entegrasyonu bir sonraki aşamada eklenecek.')),
-            ),
-            icon: const Icon(Icons.payments_outlined),
-            label: Text('Taksit Öde (${Fmt.money(debt.monthlyPayment)})'),
+            onPressed: () {
+              AppStore.instance.payInstallment(debt.id);
+              Navigator.pop(context);
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('${Fmt.money(debt.monthlyPayment)} tutarındaki taksit ödendi.')),
+              );
+            },
+            icon: const Icon(Icons.check_circle_outline),
+            label: Text('Taksiti Ödendi İşaretle (${Fmt.money(debt.monthlyPayment)})'),
           ),
           const SizedBox(height: 10),
           OutlinedButton.icon(

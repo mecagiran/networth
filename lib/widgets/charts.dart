@@ -1,3 +1,4 @@
+// Modül 1 — Varlık, Borç ve Raporlama | Melike Çağıran
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import '../core/app_theme.dart';

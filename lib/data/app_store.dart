@@ -1,3 +1,4 @@
+// Ortak dosya | Melike Çağıran & Buse Çaltepe
 import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
 import 'models/models.dart';
@@ -359,6 +360,35 @@ class AppStore extends ChangeNotifier {
 
   void removeSubscription(String id) {
     subscriptions.removeWhere((s) => s.id == id);
+    notifyListeners();
+  }
+
+  /// Bir taksiti ödenmiş sayar: ödenen tutarı ve taksit sayısını artırıp
+  /// sonraki ödeme tarihini bir ay ileri alır.
+  void payInstallment(String id) {
+    final i = debts.indexWhere((d) => d.id == id);
+    if (i == -1) return;
+    final d = debts[i];
+    if (d.paidInstallments >= d.totalInstallments) return;
+    debts[i] = Debt(
+      id: d.id,
+      name: d.name,
+      creditor: d.creditor,
+      totalAmount: d.totalAmount,
+      paidAmount: (d.paidAmount + d.monthlyPayment).clamp(0, d.totalAmount),
+      totalInstallments: d.totalInstallments,
+      paidInstallments: d.paidInstallments + 1,
+      monthlyPayment: d.monthlyPayment,
+      nextDueDate: DateTime(d.nextDueDate.year, d.nextDueDate.month + 1, d.nextDueDate.day),
+      interestRate: d.interestRate,
+    );
+    notifyListeners();
+  }
+
+  void markAllNotificationsRead() {
+    for (var i = 0; i < notifications.length; i++) {
+      notifications[i] = notifications[i].copyWith(unread: false);
+    }
     notifyListeners();
   }
 

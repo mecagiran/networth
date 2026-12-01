@@ -1,3 +1,4 @@
+// Modül 1 — Varlık, Borç ve Raporlama | Melike Çağıran
 import 'package:flutter/material.dart';
 
 /// Renkler ve bileşen stilleri burada; tasarım değişince tek dosyaya dokunuyoruz.

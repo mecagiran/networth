@@ -1,3 +1,4 @@
+// Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'package:flutter/material.dart';
 
 import '../../core/app_router.dart';
@@ -165,7 +166,7 @@ class ProfileScreen extends StatelessWidget {
                     title: 'Yardım ve Destek',
                     subtitle: 'Sık sorulan sorular',
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Destek ekranı yapım aşamasında.')),
+                      const SnackBar(content: Text('Yardım içeriği bu sürümde bulunmuyor.')),
                     ),
                   ),
                   const Divider(),

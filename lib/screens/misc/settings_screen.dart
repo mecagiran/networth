@@ -1,3 +1,4 @@
+// Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
@@ -72,7 +73,7 @@ class SettingsScreen extends StatelessWidget {
                         style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600)),
                     trailing: const Icon(Icons.chevron_right, color: AppColors.textMuted),
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Şifre değiştirme ekranı yapım aşamasında.')),
+                      const SnackBar(content: Text('Şifre değiştirme bu sürümde bulunmuyor.')),
                     ),
                   ),
                 ]),
@@ -111,7 +112,7 @@ class SettingsScreen extends StatelessWidget {
                       Icon(Icons.chevron_right, color: AppColors.textMuted),
                     ]),
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Koyu tema sonraki sürümde eklenecek.')),
+                      const SnackBar(content: Text('Bu sürümde yalnızca açık tema var.')),
                     ),
                   ),
                   const Divider(),
@@ -143,9 +144,8 @@ class SettingsScreen extends StatelessWidget {
                   ]),
                   const SizedBox(height: 12),
                   const Text(
-                    'Bu sürümde ekranlar ve sayfa geçişleri tamamlanmıştır. '
-                    'Veritabanı entegrasyonu, bildirim servisi ve cihaz '
-                    'özellikleri (kamera, GPS) final teslimde eklenecektir.',
+                    'Ekranlar ve sayfa geçişleri tamamlandı. Veriler örnek '
+                    'veridir ve uygulama kapanınca sıfırlanır.',
                     style: TextStyle(
                         color: AppColors.textSecondary, fontSize: 12.5, height: 1.45),
                   ),

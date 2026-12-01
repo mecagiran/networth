@@ -1,3 +1,4 @@
+// Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
@@ -115,11 +116,9 @@ class BillDetailScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Hatırlatıcı kuruldu.')),
-                  ),
-                  icon: const Icon(Icons.alarm_add_outlined),
-                  label: const Text('Hatırlatıcı Kur'),
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.arrow_back),
+                  label: const Text('Listeye Dön'),
                 ),
               ] else
                 AppCard(

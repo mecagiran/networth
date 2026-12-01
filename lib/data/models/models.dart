@@ -1,3 +1,4 @@
+// Ortak dosya | Melike Çağıran & Buse Çaltepe
 import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 
@@ -163,6 +164,15 @@ class AppNotification {
     required this.color,
     this.unread = false,
   });
+
+  AppNotification copyWith({bool? unread}) => AppNotification(
+        title: title,
+        body: body,
+        date: date,
+        icon: icon,
+        color: color,
+        unread: unread ?? this.unread,
+      );
 }
 
 class AppUser {

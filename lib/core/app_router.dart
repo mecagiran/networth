@@ -1,3 +1,4 @@
+// Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'package:flutter/material.dart';
 
 import '../screens/assets/asset_form_screen.dart';
