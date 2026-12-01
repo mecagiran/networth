@@ -52,16 +52,10 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             child: ScaleTransition(
               scale: Tween<double>(begin: 0.8, end: 1).animate(fade),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Container(
-                  width: 96,
-                  height: 96,
-                  decoration: BoxDecoration(
-                    gradient: AppColors.heroGradient,
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.5), width: 2),
-                  ),
-                  child: const Icon(Icons.account_balance_wallet_outlined,
-                      size: 48, color: AppColors.primary),
+                // Uygulama logosu (assets/app_icon.png) - launcher ikonuyla ayni gorsel.
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: Image.asset('assets/app_icon.png', width: 104, height: 104),
                 ),
                 const SizedBox(height: 24),
                 const Text('NetWorth',

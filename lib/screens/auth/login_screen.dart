@@ -53,15 +53,10 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Form(
                 key: _formKey,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      gradient: AppColors.heroGradient,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: const Icon(Icons.account_balance_wallet_outlined,
-                        color: AppColors.primary, size: 32),
+                  // Uygulama logosu - launcher ikonuyla ayni gorsel.
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(18),
+                    child: Image.asset('assets/app_icon.png', width: 68, height: 68),
                   ),
                   const SizedBox(height: 28),
                   const Text('Tekrar hoş geldin',
