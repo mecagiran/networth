@@ -40,6 +40,23 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
     super.dispose();
   }
 
+  Future<void> _runDemo() async {
+    setState(() {
+      _stage = _Stage.reading;
+      _error = null;
+    });
+    final r = await ReceiptOcr.instance.demo();
+    if (!mounted) return;
+    _merchant.text = r.merchant ?? '';
+    _amount.text = r.total == null ? '' : r.total!.toStringAsFixed(2).replaceAll('.', ',');
+    _date = r.date ?? DateTime.now();
+    _category = ReceiptOcr.guessCategory(r.merchant);
+    setState(() {
+      _result = r;
+      _stage = _Stage.result;
+    });
+  }
+
   Future<void> _scan({required bool camera}) async {
     setState(() {
       _stage = _Stage.reading;
@@ -64,7 +81,8 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
       if (!mounted) return;
       setState(() {
         _stage = _Stage.intro;
-        _error = 'Fiş okunamadı: $e';
+        _error = 'Metin tanıma bu cihazda kullanılamıyor. Gerçek telefonda '
+            'çalışır; burada "Örnek fiş ile dene" ile akışı görebilirsin.';
       });
     }
   }
@@ -134,6 +152,25 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
             style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5, height: 1.5),
           ),
           const SizedBox(height: 28),
+          if (!ReceiptOcr.isAvailable) ...[
+            AppCard(
+              color: AppColors.warning.withValues(alpha: 0.10),
+              child: Row(children: [
+                const IconBadge(
+                    icon: Icons.info_outline, color: AppColors.warning, size: 38),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Metin tanıma bu ortamda (iOS simülatörü) desteklenmiyor. '
+                    'Gerçek telefonda fiş otomatik okunur; burada akışı '
+                    '"Örnek fiş ile dene" ile görebilirsin.',
+                    style: TextStyle(fontSize: 12.5, height: 1.4),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 16),
+          ],
           if (_error != null) ...[
             AppCard(
               color: AppColors.danger.withValues(alpha: 0.08),
@@ -159,7 +196,13 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
             icon: const Icon(Icons.photo_library_outlined),
             label: const Text('Galeriden Seç'),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 10),
+          TextButton.icon(
+            onPressed: _runDemo,
+            icon: const Icon(Icons.science_outlined, size: 18),
+            label: const Text('Örnek fiş ile dene'),
+          ),
+          const SizedBox(height: 18),
           AppCard(
             color: AppColors.surfaceAlt,
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [

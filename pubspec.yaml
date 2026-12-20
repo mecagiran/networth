@@ -39,9 +39,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   image_picker: ^1.2.4
-  google_mlkit_text_recognition: ^0.15.0
+  google_mlkit_text_recognition: ^1.0.3
   path_provider: ^2.1.7
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -67,6 +66,7 @@ flutter:
   # Uygulama logosu (acilis ve giris ekranlarinda kullanilir).
   assets:
     - assets/app_icon.png
+    - assets/ornek_fis.png
 
   # To add assets to your application, add an assets section, like this:
   # assets:

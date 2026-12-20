@@ -6,11 +6,15 @@ import 'package:intl/intl.dart';
 
 import 'core/app_router.dart';
 import 'core/app_theme.dart';
+import 'data/receipt_ocr.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   // intl'in Türkçe tarih verilerini yükler (Ocak, Pazartesi...)
   initializeDateFormatting('tr_TR', null);
   Intl.defaultLocale = 'tr_TR';
+  // Metin tanımanın bu cihazda kullanılabilir olup olmadığını belirler.
+  await ReceiptOcr.init();
   runApp(const NetWorthApp());
 }
 

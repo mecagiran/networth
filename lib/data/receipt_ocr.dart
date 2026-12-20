@@ -1,6 +1,7 @@
 // Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'dart:io';
 
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -14,7 +15,31 @@ class ReceiptOcr {
   static final ReceiptOcr instance = ReceiptOcr._();
 
   final _picker = ImagePicker();
-  final _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+  TextRecognizer? _recognizerCache;
+
+  static bool _available = false;
+
+  /// ML Kit, iOS simülatöründe çalışmaz ve çağrıldığında uygulamayı native
+  /// seviyede kapatır. Bu yüzden gerçek cihaz olup olmadığını açılışta
+  /// kontrol edip simülatörde hiç çağırmıyoruz.
+  static bool get isAvailable => _available;
+
+  static Future<void> init() async {
+    try {
+      if (Platform.isAndroid) {
+        _available = true;
+      } else if (Platform.isIOS) {
+        // Simülatörde uygulama klasörü Mac üzerinde /CoreSimulator/ altındadır.
+        final dir = await getApplicationDocumentsDirectory();
+        _available = !dir.path.contains('/CoreSimulator/');
+      }
+    } catch (_) {
+      _available = false;
+    }
+  }
+
+  TextRecognizer get _recognizer =>
+      _recognizerCache ??= TextRecognizer(script: TextRecognitionScript.latin);
 
   /// Kameradan veya galeriden bir fiş alır ve okur.
   /// Kullanıcı vazgeçerse null döner.
@@ -27,9 +52,52 @@ class ReceiptOcr {
     if (shot == null) return null;
 
     final saved = await _persist(shot);
+    if (!isAvailable) {
+      // Metin tanıma yok: fotoğraf kaydedilir, alanları kullanıcı doldurur.
+      return ReceiptResult(rawText: '', imagePath: saved);
+    }
     final text = await _recognizer.processImage(InputImage.fromFilePath(saved));
     return parse(text.text, saved);
   }
+
+
+  /// Örnek fiş görseliyle akışı çalıştırır. Önce gerçek metin tanımayı dener;
+  /// ML Kit o platformda yoksa (örn. Apple Silicon simülatörü) fişin bilinen
+  /// metnini kullanır. Ayrıştırma her iki durumda da aynı koddan geçer.
+  Future<ReceiptResult> demo() async {
+    final bytes = await rootBundle.load('assets/ornek_fis.png');
+    final dir = await getApplicationDocumentsDirectory();
+    final path = '${dir.path}/ornek_fis.png';
+    await File(path).writeAsBytes(bytes.buffer.asUint8List(), flush: true);
+
+    if (isAvailable) {
+      try {
+        final text = await _recognizer.processImage(InputImage.fromFilePath(path));
+        if (text.text.trim().isNotEmpty) return parse(text.text, path);
+      } catch (_) {
+        // Metin tanıma başarısız; gömülü örnek metne düşülür.
+      }
+    }
+    return parse(_sampleText, path);
+  }
+
+  static const _sampleText = '''MIGROS TICARET A.S.
+KADIKOY SUBESI
+Caferaga Mah. Moda Cad. No:42
+VD: KADIKOY  VKN: 6220084339
+TARIH: 20.12.2026  SAAT: 14:32
+FIS NO: 0147  KASA: 03
+SUT 1L 2 x 34,50   69,00
+EKMEK TAM BUGDAY   12,50
+YUMURTA 15 LI      89,90
+DOMATES KG 1,250   62,40
+TAVUK GOGUS       184,75
+DETERJAN 3KG      129,90
+ARA TOPLAM        548,45
+KDV %10            54,85
+TOPLAM            603,30
+KREDI KARTI       603,30
+BIZI TERCIH ETTIGINIZ ICIN TESEKKURLER''';
 
   /// Fotoğrafı uygulamanın kendi klasörüne kopyalar; geçici dosya silinse de
   /// fiş görseli gider kaydında kalsın diye.
@@ -203,5 +271,5 @@ class ReceiptOcr {
       .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
       .join(' ');
 
-  void dispose() => _recognizer.close();
+  void dispose() => _recognizerCache?.close();
 }
