@@ -83,7 +83,7 @@ class DashboardScreen extends StatelessWidget {
             onRefresh: () => Future.delayed(const Duration(milliseconds: 700)),
             child: ListView(
               padding: const EdgeInsets.only(bottom: 104),
-              children: [
+              children: _stagger([
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: _NetWorthCard(store: store),
@@ -355,7 +355,7 @@ class DashboardScreen extends StatelessWidget {
                         ),
                       ),
                     )),
-              ],
+              ]),
             ),
           ),
         );
@@ -375,52 +375,82 @@ class _NetWorthCard extends StatelessWidget {
     final last = store.netWorthHistory.last;
     final growth = (last - first) / first * 100;
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(22, 20, 22, 18),
       decoration: BoxDecoration(
         gradient: AppColors.heroGradient,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryDark.withValues(alpha: 0.25),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        boxShadow: AppShadows.tinted(AppColors.primaryDark),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          const Text('NET DEĞER',
-              style: TextStyle(
-                  color: AppColors.onHeroMuted,
-                  fontSize: 11,
-                  letterSpacing: 1.4,
-                  fontWeight: FontWeight.w700)),
-          const Spacer(),
-          ChangeChip(pct: growth, onDark: true),
-        ]),
-        const SizedBox(height: 10),
-        Text(Fmt.money(store.netWorth),
-            style: const TextStyle(
-                fontSize: 34,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -1,
-                color: AppColors.onHero)),
-        const SizedBox(height: 4),
-        Text('Varlık ${Fmt.compact(store.totalAssets)} · Borç ${Fmt.compact(store.totalLiabilities)}',
-            style: const TextStyle(color: AppColors.onHeroMuted, fontSize: 13)),
-        const SizedBox(height: 8),
-        TrendLineChart(
-          values: store.netWorthHistory,
-          labels: store.last6Months,
-          height: 150,
-          color: AppColors.onHero,
-          labelColor: AppColors.onHeroMuted,
-          gridColor: AppColors.onHero.withValues(alpha: 0.22),
+      child: Stack(children: [
+        // Zemindeki yumuşak ışık halkası
+        Positioned(
+          right: -46,
+          top: -64,
+          child: Container(
+            width: 172,
+            height: 172,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withValues(alpha: 0.07),
+            ),
+          ),
         ),
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            const Text('NET DEĞER',
+                style: TextStyle(
+                    color: AppColors.onHeroMuted,
+                    fontSize: 10.5,
+                    letterSpacing: 1.4,
+                    fontWeight: FontWeight.w700)),
+            const Spacer(),
+            ChangeChip(pct: growth, onDark: true),
+          ]),
+          const SizedBox(height: 8),
+          AnimatedMoney(
+            value: store.netWorth,
+            style: AppText.display.copyWith(color: AppColors.onHero),
+          ),
+          const SizedBox(height: 10),
+          Row(children: [
+            _heroPill('Varlık', Fmt.compact(store.totalAssets)),
+            const SizedBox(width: 8),
+            _heroPill('Borç', Fmt.compact(store.totalLiabilities)),
+          ]),
+          const SizedBox(height: 10),
+          TrendLineChart(
+            values: store.netWorthHistory,
+            labels: store.last6Months,
+            height: 144,
+            color: AppColors.onHero,
+            labelColor: AppColors.onHeroMuted,
+            gridColor: AppColors.onHero.withValues(alpha: 0.18),
+          ),
+        ]),
       ]),
     );
   }
+
+  Widget _heroPill(String label, String value) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.16),
+          borderRadius: BorderRadius.circular(99),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text('$label ',
+              style: const TextStyle(color: AppColors.onHeroMuted, fontSize: 11.5)),
+          Text(value,
+              style: AppText.money.copyWith(color: AppColors.onHero, fontSize: 12.5)),
+        ]),
+      );
 }
+
+/// Bölümleri sırayla aşağıdan yukarı getirir; ekran tek seferde değil
+/// kademeli olarak belirir.
+List<Widget> _stagger(List<Widget> items) => [
+      for (var i = 0; i < items.length; i++) FadeSlideIn(index: i, child: items[i]),
+    ];
 
 class _QuickAction extends StatelessWidget {
   final IconData icon;
