@@ -42,19 +42,21 @@ class AppColors {
 
 /// Üç kademeli gölge: kartlar, yüzen öğeler ve vurgulu kartlar için.
 class AppShadows {
+  /// Kart gölgesi tek katman: listelerde onlarca kart olduğu için her
+  /// ek bulanıklık katmanı kare süresine doğrudan yansıyor.
   static const card = [
-    BoxShadow(color: Color(0x0A101828), blurRadius: 14, offset: Offset(0, 4)),
-    BoxShadow(color: Color(0x08101828), blurRadius: 3, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x12101828), blurRadius: 10, offset: Offset(0, 3)),
   ];
 
   static const raised = [
-    BoxShadow(color: Color(0x14101828), blurRadius: 26, offset: Offset(0, 10)),
-    BoxShadow(color: Color(0x0A101828), blurRadius: 6, offset: Offset(0, 2)),
+    BoxShadow(color: Color(0x1A101828), blurRadius: 20, offset: Offset(0, 8)),
   ];
 
   static List<BoxShadow> tinted(Color c) => [
-        BoxShadow(color: c.withValues(alpha: 0.26), blurRadius: 28, offset: const Offset(0, 12)),
-        BoxShadow(color: c.withValues(alpha: 0.10), blurRadius: 8, offset: const Offset(0, 3)),
+        BoxShadow(
+            color: c.withValues(alpha: 0.24),
+            blurRadius: 22,
+            offset: const Offset(0, 10)),
       ];
 }
 

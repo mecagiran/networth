@@ -1,6 +1,7 @@
 // Ortak dosya | Melike Çağıran & Buse Çaltepe
 import 'package:flutter/material.dart';
 import '../core/app_theme.dart';
+import '../core/formatters.dart';
 import 'models/models.dart';
 
 /// Uygulamanın tek veri kaynağı. Veritabanı bağlanana kadar tüm kayıtlar
@@ -318,40 +319,6 @@ class AppStore extends ChangeNotifier {
 
   double monthlyBudget = 20000;
 
-  final List<AppNotification> notifications = [
-    AppNotification(
-      title: 'İnternet faturası gecikti',
-      body: 'Türk Telekom faturanızın son ödeme tarihi 2 gün önce doldu.',
-      date: DateTime.now().subtract(const Duration(hours: 3)),
-      icon: Icons.warning_amber_rounded,
-      color: AppColors.danger,
-      unread: true,
-    ),
-    AppNotification(
-      title: 'Netflix 3 gün sonra yenilenecek',
-      body: '229,99 ₺ tutarındaki abonelik otomatik yenilenecek.',
-      date: DateTime.now().subtract(const Duration(hours: 9)),
-      icon: Icons.autorenew,
-      color: AppColors.info,
-      unread: true,
-    ),
-    AppNotification(
-      title: 'Portföyünüz %8,1 arttı',
-      body: 'BIST hisse portföyünüz bu ay 9.400 ₺ değer kazandı.',
-      date: DateTime.now().subtract(const Duration(days: 1)),
-      icon: Icons.trending_up,
-      color: AppColors.primary,
-      unread: false,
-    ),
-    AppNotification(
-      title: 'Taşıt kredisi taksiti yaklaşıyor',
-      body: '4 gün içinde 6.800 ₺ ödemeniz bulunuyor.',
-      date: DateTime.now().subtract(const Duration(days: 2)),
-      icon: Icons.event_outlined,
-      color: AppColors.warning,
-      unread: false,
-    ),
-  ];
 
   final List<double> netWorthHistory = [1180000, 1215000, 1268000, 1301000, 1372000, 1448000];
   final List<String> last6Months = ['Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
@@ -412,6 +379,140 @@ class AppStore extends ChangeNotifier {
   double get unpaidBillsTotal =>
       bills.where((b) => !b.isPaid).fold(0.0, (s, b) => s + b.amount);
   double get monthlyDebtPayment => debts.fold(0.0, (s, d) => s + d.monthlyPayment);
+
+  /// Okundu işaretlenen bildirimlerin kimlikleri.
+  final Set<String> _readNotifications = {};
+
+  /// Uygulama açıldığındaki toplam borç; azalma bildirimini üretmek için.
+  double? _startLiabilities;
+
+  /// Bildirimler sabit bir listeden değil, o anki verilerden üretilir:
+  /// gecikmiş fatura, dolan kart limiti, aşılan bütçe, yaklaşan ödemeler,
+  /// azalan borç ve kayıt hatırlatmaları.
+  List<AppNotification> get notifications {
+    _startLiabilities ??= totalLiabilities;
+    final now = DateTime.now();
+    final list = <AppNotification>[];
+
+    void add(String id, String title, String body, IconData icon, Color color,
+        DateTime date) {
+      list.add(AppNotification(
+        id: id,
+        title: title,
+        body: body,
+        date: date,
+        icon: icon,
+        color: color,
+        unread: !_readNotifications.contains(id),
+      ));
+    }
+
+    // Gecikmiş faturalar
+    for (final b in bills.where((b) => b.isOverdue)) {
+      add('bill-late-${b.id}', '${b.name} faturası gecikti',
+          '${b.provider} faturasının son ödeme tarihi '
+          '${Fmt.relativeDays(b.dueDate).toLowerCase()}. Tutar ${Fmt.money(b.amount)}.',
+          Icons.warning_amber_rounded, AppColors.danger, b.dueDate);
+    }
+
+    // Borç azalması
+    final start = _startLiabilities!;
+    if (totalLiabilities < start - 1) {
+      add('debt-down', 'Borcun azalıyor',
+          'Bu oturumda ${Fmt.money(start - totalLiabilities)} ödedin. '
+          'Toplam borcun ${Fmt.money(totalLiabilities)}.',
+          Icons.trending_down, AppColors.primary, now);
+    }
+
+    // Kart limiti dolmak üzere
+    for (final c in cards.where((c) => c.utilization > 0.8)) {
+      add('card-full-${c.id}', '${c.nickname} limitine yaklaştın',
+          'Limitin %${(c.utilization * 100).toStringAsFixed(0)} kadarı kullanıldı. '
+          'Kalan ${Fmt.money(c.available)}.',
+          Icons.credit_card_off_outlined, AppColors.danger, now);
+    }
+
+    // Bütçe durumu
+    final usage = budgetUsage;
+    if (usage > 1) {
+      add('budget-over', 'Aylık bütçeyi aştın',
+          'Bu ay ${Fmt.money(expensesThisMonth)} harcadın, bütçen ${Fmt.money(monthlyBudget)}.',
+          Icons.error_outline, AppColors.danger, now);
+    } else if (usage > 0.8) {
+      add('budget-near', 'Bütçenin sonuna yaklaştın',
+          'Bütçenin %${(usage * 100).toStringAsFixed(0)} kadarını kullandın. '
+          'Kalan ${Fmt.money(monthlyBudget - expensesThisMonth)}.',
+          Icons.pie_chart_outline, AppColors.warning, now);
+    }
+
+    // Yaklaşan kart ekstresi
+    for (final c in cards.where((c) => c.currentDebt > 0)) {
+      final days = c.dueDate.difference(now).inDays;
+      if (days >= 0 && days <= 3) {
+        add('card-due-${c.id}', '${c.nickname} son ödeme yaklaşıyor',
+            'Ekstre ${Fmt.money(c.currentDebt)}, asgari ${Fmt.money(c.minPayment)}. '
+            'Son ödemeye ${Fmt.relativeDays(c.dueDate).toLowerCase()}.',
+            Icons.event_outlined, AppColors.warning, c.dueDate);
+      }
+    }
+
+    // Yaklaşan kredi taksiti
+    for (final d in debts) {
+      final days = d.nextDueDate.difference(now).inDays;
+      if (days >= 0 && days <= 5) {
+        add('debt-due-${d.id}', '${d.name} taksiti yaklaşıyor',
+            '${Fmt.money(d.monthlyPayment)} tutarındaki taksit için '
+            '${Fmt.relativeDays(d.nextDueDate).toLowerCase()}.',
+            Icons.schedule, AppColors.warning, d.nextDueDate);
+      }
+    }
+
+    // Yenilenecek abonelikler
+    for (final sub in subscriptions.where((s) => s.active)) {
+      final days = sub.nextRenewal.difference(now).inDays;
+      if (days >= 0 && days <= 3) {
+        add('sub-${sub.id}', '${sub.name} yenilenecek',
+            '${Fmt.money(sub.price)} tutarındaki aboneliğin yenilenmesine '
+            '${Fmt.relativeDays(sub.nextRenewal).toLowerCase()}.',
+            Icons.autorenew, AppColors.info, sub.nextRenewal);
+      }
+    }
+
+    // Harcama kaydı hatırlatması
+    final today = expenses.where((e) =>
+        e.date.year == now.year && e.date.month == now.month && e.date.day == now.day);
+    if (today.isEmpty) {
+      add('log-today', 'Harcamalarını kaydetmeyi unutma',
+          'Bugün için kayıtlı harcaman yok. Fişini tarayarak saniyeler içinde ekleyebilirsin.',
+          Icons.note_add_outlined, AppColors.info, now);
+    }
+
+    // Fiş tarama ipucu
+    final scanned = expenses.where((e) =>
+        e.fromReceipt && e.date.isAfter(now.subtract(const Duration(days: 7))));
+    if (scanned.isEmpty) {
+      add('scan-tip', 'Fiş tarama çok daha hızlı',
+          'Bu hafta hiç fiş taramadın. Market fişini çek, tutar ve tarih kendiliğinden dolsun.',
+          Icons.document_scanner_outlined, AppColors.primary, now);
+    }
+
+    // Portföy hareketi
+    final first = netWorthHistory.first;
+    final last = netWorthHistory.last;
+    if (last > first) {
+      add('nw-up', 'Net değerin arttı',
+          'Son 6 ayda ${Fmt.money(last - first)} arttı '
+          '(%${((last - first) / first * 100).toStringAsFixed(1)}).',
+          Icons.trending_up, AppColors.primary, now);
+    }
+
+    list.sort((a, b) {
+      if (a.unread != b.unread) return a.unread ? -1 : 1;
+      return b.date.compareTo(a.date);
+    });
+    return list;
+  }
+
   int get unreadNotificationCount => notifications.where((n) => n.unread).length;
 
   Map<AssetType, double> get assetBreakdown {
@@ -550,9 +651,12 @@ class AppStore extends ChangeNotifier {
   }
 
   void markAllNotificationsRead() {
-    for (var i = 0; i < notifications.length; i++) {
-      notifications[i] = notifications[i].copyWith(unread: false);
-    }
+    _readNotifications.addAll(notifications.map((n) => n.id));
+    notifyListeners();
+  }
+
+  void markNotificationRead(String id) {
+    _readNotifications.add(id);
     notifyListeners();
   }
 

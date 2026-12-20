@@ -106,6 +106,9 @@ class NotificationsScreen extends StatelessWidget {
   /// "3 saat önce" / "2 gün önce" şeklinde geçen süreyi yazar.
   String _ago(DateTime d) {
     final diff = DateTime.now().difference(d);
+    // Gelecek tarihli bildirimlerde (yaklaşan ödeme, yenileme) geçen süre
+    // negatif çıkar; bunlarda kalan süre yazılır.
+    if (diff.isNegative) return Fmt.relativeDays(d);
     if (diff.inMinutes < 60) return '${diff.inMinutes} dakika önce';
     if (diff.inHours < 24) return '${diff.inHours} saat önce';
     if (diff.inDays < 7) return '${diff.inDays} gün önce';

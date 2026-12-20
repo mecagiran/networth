@@ -51,10 +51,15 @@ class ReceiptOcr {
   /// Kameradan veya galeriden bir fiş alır ve okur.
   /// Kullanıcı vazgeçerse null döner.
   Future<ReceiptResult?> scan({required bool fromCamera}) async {
+    // Metin tanımanın küçük yazıları okuyabilmesi için çözünürlük yüksek
+    // tutulur; JPEG sıkıştırması harf kenarlarını bozmasın diye kayıpsıza
+    // yakın kalite seçilir.
     final shot = await _picker.pickImage(
       source: fromCamera ? ImageSource.camera : ImageSource.gallery,
-      imageQuality: 85,
-      maxWidth: 1600,
+      imageQuality: 100,
+      maxWidth: 2400,
+      preferredCameraDevice: CameraDevice.rear,
+      requestFullMetadata: false,
     );
     if (shot == null) return null;
 

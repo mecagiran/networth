@@ -150,6 +150,7 @@ class TxnRecord {
 }
 
 class AppNotification {
+  final String id;
   final String title;
   final String body;
   final DateTime date;
@@ -157,6 +158,7 @@ class AppNotification {
   final Color color;
   final bool unread;
   const AppNotification({
+    required this.id,
     required this.title,
     required this.body,
     required this.date,
@@ -166,6 +168,7 @@ class AppNotification {
   });
 
   AppNotification copyWith({bool? unread}) => AppNotification(
+        id: id,
         title: title,
         body: body,
         date: date,

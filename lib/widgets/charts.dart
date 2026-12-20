@@ -22,36 +22,41 @@ class DonutChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final total = data.values.fold(0.0, (a, b) => a + b);
     final entries = data.entries.toList();
-    return SizedBox(
-      height: 190,
-      child: Stack(alignment: Alignment.center, children: [
-        PieChart(
-          PieChartData(
-            sectionsSpace: 3,
-            centerSpaceRadius: 58,
-            startDegreeOffset: -90,
-            sections: [
-              for (var i = 0; i < entries.length; i++)
-                PieChartSectionData(
-                  value: entries[i].value,
-                  color: colors[i % colors.length],
-                  radius: 24,
-                  showTitle: false,
-                ),
-            ],
+    return RepaintBoundary(
+      child: SizedBox(
+        height: 190,
+        child: Stack(alignment: Alignment.center, children: [
+          PieChart(
+            PieChartData(
+              sectionsSpace: 3,
+              centerSpaceRadius: 58,
+              startDegreeOffset: -90,
+              sections: [
+                for (var i = 0; i < entries.length; i++)
+                  PieChartSectionData(
+                    value: entries[i].value,
+                    color: colors[i % colors.length],
+                    radius: 24,
+                    showTitle: false,
+                  ),
+              ],
+            ),
           ),
-        ),
-        Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(centerLabel,
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
-          const SizedBox(height: 2),
-          Text(centerValue,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          if (total > 0)
-            Text('${entries.length} kalem',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+          Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(centerLabel,
+                style: const TextStyle(
+                    color: AppColors.textSecondary, fontSize: 12)),
+            const SizedBox(height: 2),
+            Text(centerValue,
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            if (total > 0)
+              Text('${entries.length} kalem',
+                  style: const TextStyle(
+                      color: AppColors.textMuted, fontSize: 11)),
+          ]),
         ]),
-      ]),
+      ),
     );
   }
 }
@@ -75,21 +80,27 @@ class ChartLegend extends StatelessWidget {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                    color: colors[i % colors.length], borderRadius: BorderRadius.circular(3)),
+                    color: colors[i % colors.length],
+                    borderRadius: BorderRadius.circular(3)),
               ),
               const SizedBox(width: 10),
               Expanded(
                   child: Text(entries[i].key,
-                      style: const TextStyle(fontSize: 13, color: AppColors.textSecondary))),
+                      style: const TextStyle(
+                          fontSize: 13, color: AppColors.textSecondary))),
               Text(Fmt.money(entries[i].value),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                  style: const TextStyle(
+                      fontSize: 13, fontWeight: FontWeight.w600)),
               const SizedBox(width: 8),
               SizedBox(
                 width: 42,
                 child: Text(
-                  total == 0 ? '-' : '${(entries[i].value / total * 100).toStringAsFixed(0)}%',
+                  total == 0
+                      ? '-'
+                      : '${(entries[i].value / total * 100).toStringAsFixed(0)}%',
                   textAlign: TextAlign.right,
-                  style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
+                  style:
+                      const TextStyle(fontSize: 12, color: AppColors.textMuted),
                 ),
               ),
             ]),
@@ -124,85 +135,100 @@ class TrendLineChart extends StatelessWidget {
     final pad = (maxV - minV) == 0 ? maxV * 0.1 + 1 : (maxV - minV) * 0.25;
     final lblColor = labelColor ?? AppColors.textMuted;
     final grdColor = gridColor ?? AppColors.border;
-    return SizedBox(
-      height: height,
-      child: LineChart(
-        LineChartData(
-          minY: minV - pad,
-          maxY: maxV + pad,
-          gridData: FlGridData(
-            show: true,
-            drawVerticalLine: false,
-            horizontalInterval: (maxV - minV + 2 * pad) / 3,
-            getDrawingHorizontalLine: (_) => FlLine(color: grdColor, strokeWidth: 1),
-          ),
-          borderData: FlBorderData(show: false),
-          titlesData: FlTitlesData(
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            leftTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 46,
-                minIncluded: false,
-                maxIncluded: false,
-                interval: (maxV - minV + 2 * pad) / 3,
-                getTitlesWidget: (v, _) => Text(Fmt.compact(v),
-                    style: TextStyle(color: lblColor, fontSize: 10)),
-              ),
+    return RepaintBoundary(
+      child: SizedBox(
+        height: height,
+        child: LineChart(
+          LineChartData(
+            minY: minV - pad,
+            maxY: maxV + pad,
+            gridData: FlGridData(
+              show: true,
+              drawVerticalLine: false,
+              horizontalInterval: (maxV - minV + 2 * pad) / 3,
+              getDrawingHorizontalLine: (_) =>
+                  FlLine(color: grdColor, strokeWidth: 1),
             ),
-            bottomTitles: AxisTitles(
-              sideTitles: SideTitles(
-                showTitles: true,
-                reservedSize: 26,
-                interval: 1,
-                getTitlesWidget: (v, _) {
-                  final i = v.toInt();
-                  if (i < 0 || i >= labels.length) return const SizedBox.shrink();
-                  return Padding(
-                    padding: const EdgeInsets.only(top: 6),
-                    child: Text(labels[i],
-                        style: TextStyle(color: lblColor, fontSize: 11)),
-                  );
-                },
+            borderData: FlBorderData(show: false),
+            titlesData: FlTitlesData(
+              topTitles:
+                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              rightTitles:
+                  const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              leftTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 46,
+                  minIncluded: false,
+                  maxIncluded: false,
+                  interval: (maxV - minV + 2 * pad) / 3,
+                  getTitlesWidget: (v, _) => Text(Fmt.compact(v),
+                      style: TextStyle(color: lblColor, fontSize: 10)),
+                ),
               ),
-            ),
-          ),
-          lineTouchData: LineTouchData(
-            touchTooltipData: LineTouchTooltipData(
-              getTooltipColor: (_) => AppColors.surfaceAlt,
-              getTooltipItems: (spots) => spots
-                  .map((s) => LineTooltipItem(
-                      Fmt.money(s.y),
-                      const TextStyle(
-                          color: AppColors.textPrimary, fontWeight: FontWeight.w700)))
-                  .toList(),
-            ),
-          ),
-          lineBarsData: [
-            LineChartBarData(
-              spots: [
-                for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i]),
-              ],
-              isCurved: true,
-              curveSmoothness: 0.3,
-              color: color,
-              barWidth: 3,
-              dotData: FlDotData(
-                show: true,
-                getDotPainter: (s, p, b, i) => FlDotCirclePainter(
-                    radius: 3.5, color: color, strokeWidth: 2, strokeColor: AppColors.background),
-              ),
-              belowBarData: BarAreaData(
-                show: true,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [color.withValues(alpha: 0.28), color.withValues(alpha: 0.0)],
+              bottomTitles: AxisTitles(
+                sideTitles: SideTitles(
+                  showTitles: true,
+                  reservedSize: 26,
+                  interval: 1,
+                  getTitlesWidget: (v, _) {
+                    final i = v.toInt();
+                    if (i < 0 || i >= labels.length) {
+                      return const SizedBox.shrink();
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Text(labels[i],
+                          style: TextStyle(color: lblColor, fontSize: 11)),
+                    );
+                  },
                 ),
               ),
             ),
-          ],
+            lineTouchData: LineTouchData(
+              touchTooltipData: LineTouchTooltipData(
+                getTooltipColor: (_) => AppColors.surfaceAlt,
+                getTooltipItems: (spots) => spots
+                    .map((s) => LineTooltipItem(
+                        Fmt.money(s.y),
+                        const TextStyle(
+                            color: AppColors.textPrimary,
+                            fontWeight: FontWeight.w700)))
+                    .toList(),
+              ),
+            ),
+            lineBarsData: [
+              LineChartBarData(
+                spots: [
+                  for (var i = 0; i < values.length; i++)
+                    FlSpot(i.toDouble(), values[i]),
+                ],
+                isCurved: true,
+                curveSmoothness: 0.3,
+                color: color,
+                barWidth: 3,
+                dotData: FlDotData(
+                  show: true,
+                  getDotPainter: (s, p, b, i) => FlDotCirclePainter(
+                      radius: 3.5,
+                      color: color,
+                      strokeWidth: 2,
+                      strokeColor: AppColors.background),
+                ),
+                belowBarData: BarAreaData(
+                  show: true,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      color.withValues(alpha: 0.28),
+                      color.withValues(alpha: 0.0)
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -237,8 +263,10 @@ class IncomeExpenseBarChart extends StatelessWidget {
           ),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
-            topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-            rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            topTitles:
+                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+            rightTitles:
+                const AxisTitles(sideTitles: SideTitles(showTitles: false)),
             leftTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
@@ -247,7 +275,8 @@ class IncomeExpenseBarChart extends StatelessWidget {
                 maxIncluded: false,
                 interval: maxV / 2,
                 getTitlesWidget: (v, _) => Text(Fmt.compact(v),
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 10)),
+                    style: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 10)),
               ),
             ),
             bottomTitles: AxisTitles(
@@ -257,9 +286,12 @@ class IncomeExpenseBarChart extends StatelessWidget {
                 interval: 1,
                 getTitlesWidget: (v, _) {
                   final i = v.toInt();
-                  if (i < 0 || i >= labels.length) return const SizedBox.shrink();
+                  if (i < 0 || i >= labels.length) {
+                    return const SizedBox.shrink();
+                  }
                   return Text(labels[i],
-                      style: const TextStyle(color: AppColors.textMuted, fontSize: 11));
+                      style: const TextStyle(
+                          color: AppColors.textMuted, fontSize: 11));
                 },
               ),
             ),
@@ -309,7 +341,10 @@ class MiniSparkline extends StatelessWidget {
         lineTouchData: const LineTouchData(enabled: false),
         lineBarsData: [
           LineChartBarData(
-            spots: [for (var i = 0; i < values.length; i++) FlSpot(i.toDouble(), values[i])],
+            spots: [
+              for (var i = 0; i < values.length; i++)
+                FlSpot(i.toDouble(), values[i])
+            ],
             isCurved: true,
             color: color,
             barWidth: 2,
