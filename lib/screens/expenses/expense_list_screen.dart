@@ -52,7 +52,8 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 90),
+            padding: EdgeInsets.fromLTRB(16, 4, 16,
+                (widget.embedded ? 96 : 28) + MediaQuery.paddingOf(context).bottom),
             children: [
               // --- Aylık bütçe durumu ---
               AppCard(

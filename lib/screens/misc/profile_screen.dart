@@ -31,7 +31,8 @@ class ProfileScreen extends StatelessWidget {
             ],
           ),
           body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+            padding: EdgeInsets.fromLTRB(16, 8, 16,
+                (embedded ? 96 : 28) + MediaQuery.paddingOf(context).bottom),
             children: [
               AppCard(
                 padding: const EdgeInsets.all(20),
@@ -230,7 +231,7 @@ class ProfileScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Center(
-                child: Text('NetWorth v0.2.0 · Ara Rapor 2 sürümü',
+                child: Text('NetWorth · Sürüm 1.0',
                     style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
               ),
             ],

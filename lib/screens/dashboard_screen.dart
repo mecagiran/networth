@@ -82,7 +82,10 @@ class DashboardScreen extends StatelessWidget {
             backgroundColor: AppColors.surface,
             onRefresh: () => Future.delayed(const Duration(milliseconds: 700)),
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 104),
+              // Alt menü içeriğin üstüne bindiği için son kart
+              // görünür kalsın diye çentik ve menü payı bırakılıyor.
+              padding: EdgeInsets.only(
+                  bottom: 96 + MediaQuery.paddingOf(context).bottom),
               children: _stagger([
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -448,8 +451,11 @@ class _NetWorthCard extends StatelessWidget {
 
 /// Bölümleri sırayla aşağıdan yukarı getirir; ekran tek seferde değil
 /// kademeli olarak belirir.
+/// Gecikme ilk birkaç bölümle sınırlı: aşağı hızlı kaydırıldığında alttaki
+/// kartların "henüz belirmemiş" görünmesini önler.
 List<Widget> _stagger(List<Widget> items) => [
-      for (var i = 0; i < items.length; i++) FadeSlideIn(index: i, child: items[i]),
+      for (var i = 0; i < items.length; i++)
+        FadeSlideIn(index: i > 5 ? 5 : i, child: items[i]),
     ];
 
 class _QuickAction extends StatelessWidget {

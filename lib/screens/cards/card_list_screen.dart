@@ -59,7 +59,10 @@ class _CardListScreenState extends State<CardListScreen> {
                   title: 'Kayıtlı kart yok',
                   message: 'Sağ üstteki + ile kredi kartı ekleyebilirsin.')
               : ListView(
-                  padding: const EdgeInsets.only(bottom: 28),
+                  padding: EdgeInsets.only(
+                      bottom: widget.embedded
+                          ? 96 + MediaQuery.paddingOf(context).bottom
+                          : 28),
                   children: [
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),

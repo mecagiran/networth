@@ -138,7 +138,7 @@ class SettingsScreen extends StatelessWidget {
                         icon: Icons.info_outline, color: AppColors.info, size: 40),
                     const SizedBox(width: 12),
                     const Expanded(
-                      child: Text('NetWorth · Ara Rapor 2 sürümü',
+                      child: Text('NetWorth · Sürüm 1.0',
                           style: TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
                     ),
                   ]),
