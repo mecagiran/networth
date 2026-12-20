@@ -126,7 +126,7 @@ class DashboardScreen extends StatelessWidget {
 
                 // --- Özet kutuları ---
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: Column(children: [
                     Row(children: [
                       Expanded(
@@ -267,19 +267,15 @@ class DashboardScreen extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: 16),
                   child: SectionHeader(title: 'Hızlı Erişim'),
                 ),
+                // Sabit yükseklikli iki satır: GridView'ın hesapladığı fazla
+                // boşluk olmadan dört sütunlu düzen.
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: GridView.count(
-                    crossAxisCount: 4,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 0.82,
-                    children: [
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Column(children: [
+                    Row(children: [
                       _QuickAction(
                         icon: Icons.document_scanner_outlined,
-                        label: 'Fiş\nTara',
+                        label: 'Fiş Tara',
                         color: AppColors.primary,
                         onTap: () => Navigator.pushNamed(context, AppRoutes.receiptScan),
                       ),
@@ -301,6 +297,9 @@ class DashboardScreen extends StatelessWidget {
                         color: AppColors.info,
                         onTap: () => Navigator.pushNamed(context, AppRoutes.subs),
                       ),
+                    ]),
+                    const SizedBox(height: 12),
+                    Row(children: [
                       _QuickAction(
                         icon: Icons.receipt_long_outlined,
                         label: 'Faturalar',
@@ -322,12 +321,12 @@ class DashboardScreen extends StatelessWidget {
                       ),
                       _QuickAction(
                         icon: Icons.add_card,
-                        label: 'Kart\nEkle',
+                        label: 'Kart Ekle',
                         color: AppColors.purple,
                         onTap: () => Navigator.pushNamed(context, AppRoutes.cardForm),
                       ),
-                    ],
-                  ),
+                    ]),
+                  ]),
                 ),
                 const SizedBox(height: 22),
 
@@ -433,17 +432,27 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppCard(
-      onTap: onTap,
-      padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        IconBadge(icon: icon, color: color, size: 38),
-        const SizedBox(height: 8),
-        Text(label,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 11, color: AppColors.textSecondary, height: 1.25)),
-      ]),
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: SizedBox(
+          height: 96,
+          child: AppCard(
+            onTap: onTap,
+            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+              IconBadge(icon: icon, color: color, size: 38),
+              const SizedBox(height: 7),
+              Text(label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 10.5, color: AppColors.textSecondary)),
+            ]),
+          ),
+        ),
+      ),
     );
   }
 }

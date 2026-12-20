@@ -91,18 +91,6 @@ class AppStore extends ChangeNotifier {
       interestRate: 2.19,
     ),
     Debt(
-      id: 'd2',
-      name: 'Kredi Kartı Ekstresi',
-      creditor: 'Yapı Kredi World',
-      totalAmount: 18400,
-      paidAmount: 4200,
-      totalInstallments: 1,
-      paidInstallments: 0,
-      monthlyPayment: 18400,
-      nextDueDate: DateTime.now().add(const Duration(days: 9)),
-      interestRate: 4.25,
-    ),
-    Debt(
       id: 'd3',
       name: 'Telefon Taksiti',
       creditor: 'Vatan Bilgisayar',

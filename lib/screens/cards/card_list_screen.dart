@@ -140,9 +140,15 @@ class _CardListScreenState extends State<CardListScreen> {
                             child: StatTile(
                               label: 'Asgari Ödeme',
                               value: Fmt.money(selected.minPayment),
-                              icon: Icons.priority_high,
-                              color: AppColors.warning,
-                              sub: Fmt.relativeDays(selected.dueDate),
+                              icon: selected.currentDebt == 0
+                                  ? Icons.check_circle_outline
+                                  : Icons.priority_high,
+                              color: selected.currentDebt == 0
+                                  ? AppColors.primary
+                                  : AppColors.warning,
+                              sub: selected.currentDebt == 0
+                                  ? 'Borç kalmadı'
+                                  : Fmt.relativeDays(selected.dueDate),
                             ),
                           ),
                           const SizedBox(width: 12),

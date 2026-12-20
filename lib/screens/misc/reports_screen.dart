@@ -32,13 +32,16 @@ class _ReportsScreenState extends State<ReportsScreen> {
 
     final expenses = <String, double>{
       'Kredi/Taksit': store.monthlyDebtPayment,
+      'Kart Asgari': store.totalMinPayment,
       'Abonelikler': store.monthlySubscriptionCost,
       'Faturalar': store.bills.fold(0.0, (s, b) => s + b.amount) / 2,
     };
     final totalExpense = expenses.values.fold(0.0, (a, b) => a + b);
 
     // Borç/varlık oranından basit bir sağlık puanı.
-    final ratio = store.totalAssets == 0 ? 1.0 : store.totalDebts / store.totalAssets;
+    // Kart borçları da toplam borca dahil edilir.
+    final ratio =
+        store.totalAssets == 0 ? 1.0 : store.totalLiabilities / store.totalAssets;
     final score = ((1 - ratio) * 100).clamp(0, 100).toDouble();
 
     return Scaffold(

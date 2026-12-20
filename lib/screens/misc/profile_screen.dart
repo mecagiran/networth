@@ -100,10 +100,10 @@ class ProfileScreen extends StatelessWidget {
                   child: StatTile(
                     label: 'Takip Edilen Kayıt',
                     value:
-                        '${store.assets.length + store.debts.length + store.subscriptions.length + store.bills.length}',
+                        '${store.assets.length + store.debts.length + store.subscriptions.length + store.bills.length + store.cards.length + store.expenses.length}',
                     icon: Icons.folder_outlined,
                     color: AppColors.info,
-                    sub: 'varlık, borç, abonelik, fatura',
+                    sub: 'varlık, borç, kart, harcama, abonelik, fatura',
                   ),
                 ),
               ]),
@@ -113,6 +113,31 @@ class ProfileScreen extends StatelessWidget {
               AppCard(
                 padding: EdgeInsets.zero,
                 child: Column(children: [
+                  _MenuItem(
+                    icon: Icons.credit_card_outlined,
+                    color: AppColors.info,
+                    title: 'Kartlarım',
+                    subtitle: '${store.cards.length} kart · '
+                        '${Fmt.money(store.totalCardDebt)} borç',
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.cards),
+                  ),
+                  const Divider(),
+                  _MenuItem(
+                    icon: Icons.shopping_bag_outlined,
+                    color: AppColors.warning,
+                    title: 'Harcamalar',
+                    subtitle: 'Bu ay ${Fmt.money(store.expensesThisMonth)}',
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.expenses),
+                  ),
+                  const Divider(),
+                  _MenuItem(
+                    icon: Icons.document_scanner_outlined,
+                    color: AppColors.primary,
+                    title: 'Fiş Tara',
+                    subtitle: 'Fişten otomatik gider ekle',
+                    onTap: () => Navigator.pushNamed(context, AppRoutes.receiptScan),
+                  ),
+                  const Divider(),
                   _MenuItem(
                     icon: Icons.receipt_long_outlined,
                     color: AppColors.purple,
