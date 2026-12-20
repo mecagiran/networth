@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Fiş fotoğrafı çekip harcamalarınızı otomatik eklemek için kamera erişimi gerekiyor.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Galerinizden fiş fotoğrafı seçebilmek için fotoğraflara erişim gerekiyor.</string>
 </dict>
 </plist>

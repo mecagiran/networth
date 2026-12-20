@@ -8,8 +8,13 @@ import '../data/app_store.dart';
 import '../data/models/models.dart';
 import '../widgets/charts.dart';
 import '../widgets/common.dart';
+import '../widgets/credit_card_view.dart';
 import 'bills/bill_list_screen.dart';
+import 'cards/card_detail_screen.dart';
+import 'expenses/expense_detail_screen.dart';
 
+/// Ana sayfa: net değer, kartlar, bu ayın bütçesi, varlık dağılımı,
+/// yaklaşan ödemeler, hızlı erişim ve son harcamalar.
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
@@ -19,11 +24,15 @@ class DashboardScreen extends StatelessWidget {
     return AnimatedBuilder(
       animation: store,
       builder: (context, _) {
-        // Ana sayfada sadece en yakın 4 ödeme gösteriliyor.
-        final upcoming = store.upcomingPayments.take(4).toList();
+        final upcoming = store.upcomingPayments.take(3).toList();
         final breakdown = {
           for (final e in store.assetBreakdown.entries) e.key.label: e.value
         };
+        final usage = store.budgetUsage;
+        final budgetColor = usage > 1
+            ? AppColors.danger
+            : (usage > 0.8 ? AppColors.warning : AppColors.primary);
+
         return Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: false,
@@ -54,7 +63,10 @@ class DashboardScreen extends StatelessWidget {
                           color: AppColors.danger, shape: BoxShape.circle),
                       child: Text('${store.unreadNotificationCount}',
                           style: const TextStyle(
-                              fontSize: 9, fontWeight: FontWeight.w800, height: 1)),
+                              fontSize: 9,
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              height: 1)),
                     ),
                   ),
               ]),
@@ -70,83 +82,175 @@ class DashboardScreen extends StatelessWidget {
             backgroundColor: AppColors.surface,
             onRefresh: () => Future.delayed(const Duration(milliseconds: 700)),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+              padding: const EdgeInsets.only(bottom: 104),
               children: [
-                _NetWorthCard(store: store),
-                const SizedBox(height: 16),
-                Row(children: [
-                  Expanded(
-                    child: StatTile(
-                      label: 'Toplam Varlık',
-                      value: Fmt.money(store.totalAssets),
-                      icon: Icons.savings_outlined,
-                      color: AppColors.primary,
-                      sub: '${store.assets.length} kalem',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: StatTile(
-                      label: 'Toplam Borç',
-                      value: Fmt.money(store.totalDebts),
-                      icon: Icons.credit_card_outlined,
-                      color: AppColors.danger,
-                      sub: '${store.debts.length} kredi/taksit',
-                    ),
-                  ),
-                ]),
-                const SizedBox(height: 12),
-                Row(children: [
-                  Expanded(
-                    child: StatTile(
-                      label: 'Aylık Abonelik',
-                      value: Fmt.money(store.monthlySubscriptionCost),
-                      icon: Icons.autorenew,
-                      color: AppColors.info,
-                      sub: '${store.subscriptions.where((s) => s.active).length} aktif',
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: StatTile(
-                      label: 'Ödenmemiş Fatura',
-                      value: Fmt.money(store.unpaidBillsTotal),
-                      icon: Icons.receipt_long_outlined,
-                      color: AppColors.purple,
-                      sub: '${store.bills.where((b) => !b.isPaid).length} fatura',
-                    ),
-                  ),
-                ]),
-                const SizedBox(height: 24),
-
-                SectionHeader(
-                  title: 'Varlık Dağılımı',
-                  actionLabel: 'Tümü',
-                  onAction: () => Navigator.pushNamed(context, AppRoutes.assets),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: _NetWorthCard(store: store),
                 ),
-                AppCard(
-                  child: Column(children: [
-                    DonutChart(
-                      data: breakdown,
-                      colors: AppColors.chartPalette,
-                      centerLabel: 'Toplam',
-                      centerValue: Fmt.compact(store.totalAssets),
+                const SizedBox(height: 22),
+
+                // --- Kartlar ---
+                if (store.cards.isNotEmpty) ...[
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: SectionHeader(
+                      title: 'Kartlarım',
+                      actionLabel: 'Tümü',
+                      onAction: () => Navigator.pushNamed(context, AppRoutes.cards),
                     ),
-                    const SizedBox(height: 8),
-                    const Divider(),
-                    const SizedBox(height: 8),
-                    ChartLegend(data: breakdown, colors: AppColors.chartPalette),
+                  ),
+                  SizedBox(
+                    height: 154,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      itemCount: store.cards.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (_, i) => SizedBox(
+                        width: 242,
+                        child: CreditCardView(
+                          card: store.cards[i],
+                          compact: true,
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => CardDetailScreen(card: store.cards[i])),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                ],
+
+                // --- Özet kutuları ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Column(children: [
+                    Row(children: [
+                      Expanded(
+                        child: StatTile(
+                          label: 'Toplam Varlık',
+                          value: Fmt.money(store.totalAssets),
+                          icon: Icons.savings_outlined,
+                          color: AppColors.primary,
+                          sub: '${store.assets.length} kalem',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: StatTile(
+                          label: 'Toplam Borç',
+                          value: Fmt.money(store.totalLiabilities),
+                          icon: Icons.credit_card_outlined,
+                          color: AppColors.danger,
+                          sub: 'kredi + kart',
+                        ),
+                      ),
+                    ]),
+                    const SizedBox(height: 12),
+                    Row(children: [
+                      Expanded(
+                        child: StatTile(
+                          label: 'Bu Ay Harcama',
+                          value: Fmt.money(store.expensesThisMonth),
+                          icon: Icons.shopping_bag_outlined,
+                          color: AppColors.warning,
+                          sub: '${store.expenses.length} kayıt',
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: StatTile(
+                          label: 'Aylık Abonelik',
+                          value: Fmt.money(store.monthlySubscriptionCost),
+                          icon: Icons.autorenew,
+                          color: AppColors.info,
+                          sub: '${store.subscriptions.where((s) => s.active).length} aktif',
+                        ),
+                      ),
+                    ]),
                   ]),
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
 
-                SectionHeader(
-                  title: 'Yaklaşan Ödemeler',
-                  actionLabel: 'Takvim',
-                  onAction: () => Navigator.pushNamed(context, AppRoutes.calendar),
+                // --- Bütçe ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SectionHeader(
+                    title: 'Aylık Bütçe',
+                    actionLabel: 'Harcamalar',
+                    onAction: () => Navigator.pushNamed(context, AppRoutes.expenses),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: AppCard(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(children: [
+                      Row(children: [
+                        Text(Fmt.money(store.expensesThisMonth),
+                            style: TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.w800,
+                                color: budgetColor)),
+                        Text('  / ${Fmt.money(store.monthlyBudget)}',
+                            style: const TextStyle(
+                                color: AppColors.textMuted, fontSize: 13)),
+                        const Spacer(),
+                        Text('%${(usage * 100).toStringAsFixed(0)}',
+                            style: TextStyle(
+                                color: budgetColor,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800)),
+                      ]),
+                      const SizedBox(height: 12),
+                      ProgressBar(value: usage, color: budgetColor, height: 9),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 22),
+
+                // --- Varlık dağılımı ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SectionHeader(
+                    title: 'Varlık Dağılımı',
+                    actionLabel: 'Tümü',
+                    onAction: () => Navigator.pushNamed(context, AppRoutes.assets),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: AppCard(
+                    child: Column(children: [
+                      DonutChart(
+                        data: breakdown,
+                        colors: AppColors.chartPalette,
+                        centerLabel: 'Toplam',
+                        centerValue: Fmt.compact(store.totalAssets),
+                      ),
+                      const SizedBox(height: 8),
+                      const Divider(),
+                      const SizedBox(height: 8),
+                      ChartLegend(data: breakdown, colors: AppColors.chartPalette),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 22),
+
+                // --- Yaklaşan ödemeler ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SectionHeader(
+                    title: 'Yaklaşan Ödemeler',
+                    actionLabel: 'Takvim',
+                    onAction: () => Navigator.pushNamed(context, AppRoutes.calendar),
+                  ),
                 ),
                 ...upcoming.map((p) => Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                       child: PaymentRow(
                         icon: p.icon,
                         color: p.color,
@@ -158,88 +262,100 @@ class DashboardScreen extends StatelessWidget {
                     )),
                 const SizedBox(height: 14),
 
-                const SectionHeader(title: 'Hızlı Erişim'),
-                GridView.count(
-                  crossAxisCount: 4,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  mainAxisSpacing: 12,
-                  crossAxisSpacing: 12,
-                  childAspectRatio: 0.78,
-                  children: [
-                    _QuickAction(
-                      icon: Icons.add_card,
-                      label: 'Varlık\nEkle',
-                      color: AppColors.primary,
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.assetForm),
-                    ),
-                    _QuickAction(
-                      icon: Icons.receipt_long_outlined,
-                      label: 'Faturalar',
-                      color: AppColors.purple,
-                      onTap: () => Navigator.push(context,
-                          MaterialPageRoute(builder: (_) => const BillListScreen())),
-                    ),
-                    _QuickAction(
-                      icon: Icons.insert_chart_outlined,
-                      label: 'Raporlar',
-                      color: AppColors.info,
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.reports),
-                    ),
-                    _QuickAction(
-                      icon: Icons.calendar_month_outlined,
-                      label: 'Takvim',
-                      color: AppColors.warning,
-                      onTap: () => Navigator.pushNamed(context, AppRoutes.calendar),
-                    ),
-                  ],
+                // --- Hızlı erişim ---
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 16),
+                  child: SectionHeader(title: 'Hızlı Erişim'),
                 ),
-                const SizedBox(height: 24),
-
-                SectionHeader(
-                  title: 'Bu Ayın Özeti',
-                  actionLabel: 'Detay',
-                  onAction: () => Navigator.pushNamed(context, AppRoutes.reports),
-                ),
-                AppCard(
-                  child: Column(children: [
-                    _SummaryRow(
-                      label: 'Gelir',
-                      value: Fmt.money(store.monthlyIncome.last),
-                      color: AppColors.primary,
-                      icon: Icons.arrow_downward,
-                    ),
-                    const Divider(height: 20),
-                    _SummaryRow(
-                      label: 'Gider',
-                      value: Fmt.money(store.monthlyExpense.last),
-                      color: AppColors.danger,
-                      icon: Icons.arrow_upward,
-                    ),
-                    const Divider(height: 20),
-                    _SummaryRow(
-                      label: 'Kalan',
-                      value: Fmt.money(store.monthlyIncome.last - store.monthlyExpense.last),
-                      color: AppColors.info,
-                      icon: Icons.savings_outlined,
-                      bold: true,
-                    ),
-                    const SizedBox(height: 14),
-                    ProgressBar(
-                      value: store.monthlyExpense.last / store.monthlyIncome.last,
-                      color: AppColors.warning,
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'Gelirinin ${Fmt.percent(store.monthlyExpense.last / store.monthlyIncome.last)}'
-                        ' kadarını harcadın.',
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: GridView.count(
+                    crossAxisCount: 4,
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 0.82,
+                    children: [
+                      _QuickAction(
+                        icon: Icons.document_scanner_outlined,
+                        label: 'Fiş\nTara',
+                        color: AppColors.primary,
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.receiptScan),
                       ),
-                    ),
-                  ]),
+                      _QuickAction(
+                        icon: Icons.savings_outlined,
+                        label: 'Varlıklar',
+                        color: AppColors.primary,
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.assets),
+                      ),
+                      _QuickAction(
+                        icon: Icons.credit_score_outlined,
+                        label: 'Borçlar',
+                        color: AppColors.danger,
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.debts),
+                      ),
+                      _QuickAction(
+                        icon: Icons.autorenew,
+                        label: 'Abonelik',
+                        color: AppColors.info,
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.subs),
+                      ),
+                      _QuickAction(
+                        icon: Icons.receipt_long_outlined,
+                        label: 'Faturalar',
+                        color: AppColors.purple,
+                        onTap: () => Navigator.push(context,
+                            MaterialPageRoute(builder: (_) => const BillListScreen())),
+                      ),
+                      _QuickAction(
+                        icon: Icons.insert_chart_outlined,
+                        label: 'Raporlar',
+                        color: AppColors.info,
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.reports),
+                      ),
+                      _QuickAction(
+                        icon: Icons.calendar_month_outlined,
+                        label: 'Takvim',
+                        color: AppColors.warning,
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.calendar),
+                      ),
+                      _QuickAction(
+                        icon: Icons.add_card,
+                        label: 'Kart\nEkle',
+                        color: AppColors.purple,
+                        onTap: () => Navigator.pushNamed(context, AppRoutes.cardForm),
+                      ),
+                    ],
+                  ),
                 ),
+                const SizedBox(height: 22),
+
+                // --- Son harcamalar ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: SectionHeader(
+                    title: 'Son Harcamalar',
+                    actionLabel: 'Tümü',
+                    onAction: () => Navigator.pushNamed(context, AppRoutes.expenses),
+                  ),
+                ),
+                ...store.recentExpenses.take(4).map((e) => Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                      child: PaymentRow(
+                        icon: e.category.icon,
+                        color: e.category.color,
+                        title: e.merchant,
+                        subtitle: '${e.category.label} · ${Fmt.shortDate(e.date)}',
+                        amount: e.amount,
+                        trailingNote: e.fromReceipt ? 'fişten' : null,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => ExpenseDetailScreen(expense: e)),
+                        ),
+                      ),
+                    )),
               ],
             ),
           ),
@@ -249,6 +365,7 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
+/// Ana sayfanın en üstündeki net değer kartı.
 class _NetWorthCard extends StatelessWidget {
   final AppStore store;
   const _NetWorthCard({required this.store});
@@ -263,7 +380,13 @@ class _NetWorthCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: AppColors.heroGradient,
         borderRadius: BorderRadius.circular(24),
-  border: Border.all(color: AppColors.primaryDark.withValues(alpha: 0.35)),
+        boxShadow: [
+          BoxShadow(
+            color: AppColors.primaryDark.withValues(alpha: 0.25),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -284,7 +407,7 @@ class _NetWorthCard extends StatelessWidget {
                 letterSpacing: -1,
                 color: AppColors.onHero)),
         const SizedBox(height: 4),
-        Text('Son 6 ayda ${Fmt.money(last - first)} arttı',
+        Text('Varlık ${Fmt.compact(store.totalAssets)} · Borç ${Fmt.compact(store.totalLiabilities)}',
             style: const TextStyle(color: AppColors.onHeroMuted, fontSize: 13)),
         const SizedBox(height: 8),
         TrendLineChart(
@@ -318,38 +441,9 @@ class _QuickAction extends StatelessWidget {
         const SizedBox(height: 8),
         Text(label,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 11.5, color: AppColors.textSecondary, height: 1.25)),
+            style: const TextStyle(
+                fontSize: 11, color: AppColors.textSecondary, height: 1.25)),
       ]),
     );
-  }
-}
-
-class _SummaryRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final Color color;
-  final IconData icon;
-  final bool bold;
-  const _SummaryRow({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.icon,
-    this.bold = false,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(children: [
-      IconBadge(icon: icon, color: color, size: 34),
-      const SizedBox(width: 12),
-      Text(label, style: const TextStyle(fontSize: 14, color: AppColors.textSecondary)),
-      const Spacer(),
-      Text(value,
-          style: TextStyle(
-              fontSize: bold ? 17 : 15,
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
-              color: bold ? color : AppColors.textPrimary)),
-    ]);
   }
 }

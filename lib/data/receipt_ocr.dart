@@ -1,0 +1,207 @@
+// Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
+import 'dart:io';
+
+import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'models/models.dart';
+
+/// Fiş fotoğrafını okuyup tutar, tarih ve market adını çıkarır.
+/// Metin tanıma Google ML Kit ile cihaz üzerinde yapılır, internet gerekmez.
+class ReceiptOcr {
+  ReceiptOcr._();
+  static final ReceiptOcr instance = ReceiptOcr._();
+
+  final _picker = ImagePicker();
+  final _recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+
+  /// Kameradan veya galeriden bir fiş alır ve okur.
+  /// Kullanıcı vazgeçerse null döner.
+  Future<ReceiptResult?> scan({required bool fromCamera}) async {
+    final shot = await _picker.pickImage(
+      source: fromCamera ? ImageSource.camera : ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 1600,
+    );
+    if (shot == null) return null;
+
+    final saved = await _persist(shot);
+    final text = await _recognizer.processImage(InputImage.fromFilePath(saved));
+    return parse(text.text, saved);
+  }
+
+  /// Fotoğrafı uygulamanın kendi klasörüne kopyalar; geçici dosya silinse de
+  /// fiş görseli gider kaydında kalsın diye.
+  Future<String> _persist(XFile shot) async {
+    final dir = await getApplicationDocumentsDirectory();
+    final folder = Directory('${dir.path}/fisler');
+    if (!folder.existsSync()) folder.createSync(recursive: true);
+    final target = '${folder.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    await File(shot.path).copy(target);
+    return target;
+  }
+
+  /// Ham OCR metnini ayrıştırır. Ayrı bir fonksiyon olduğu için
+  /// fotoğraf olmadan da test edilebilir.
+  ReceiptResult parse(String raw, String imagePath) {
+    final lines = raw
+        .split('\n')
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
+
+    return ReceiptResult(
+      merchant: _findMerchant(lines),
+      total: _findTotal(lines),
+      date: _findDate(raw),
+      rawText: raw,
+      imagePath: imagePath,
+    );
+  }
+
+  static final _amount = RegExp(r'(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2})');
+
+  double? _toDouble(String s) {
+    var t = s.trim();
+    if (t.contains(',')) {
+      t = t.replaceAll('.', '').replaceAll(',', '.');
+    }
+    return double.tryParse(t);
+  }
+
+  /// "TOPLAM" geçen satırdaki tutarı arar. Ara toplam ve KDV satırları
+  /// atlanır; bulunamazsa fişteki en büyük tutar kullanılır.
+  double? _findTotal(List<String> lines) {
+    final skip = RegExp(r'ARA\s*TOPLAM|KDV|TOPKDV|İSKONTO|INDIRIM');
+    for (var i = 0; i < lines.length; i++) {
+      final up = _upper(lines[i]);
+      if (!up.contains('TOPLAM') && !up.contains('TUTAR')) continue;
+      if (skip.hasMatch(up)) continue;
+
+      final here = _amount.allMatches(lines[i]).toList();
+      if (here.isNotEmpty) return _toDouble(here.last.group(0)!);
+      if (i + 1 < lines.length) {
+        final next = _amount.allMatches(lines[i + 1]).toList();
+        if (next.isNotEmpty) return _toDouble(next.last.group(0)!);
+      }
+    }
+
+    final all = <double>[];
+    for (final l in lines) {
+      for (final m in _amount.allMatches(l)) {
+        final v = _toDouble(m.group(0)!);
+        if (v != null) all.add(v);
+      }
+    }
+    if (all.isEmpty) return null;
+    all.sort();
+    return all.last;
+  }
+
+  static final _dateRe = RegExp(r'(\d{1,2})[./-](\d{1,2})[./-](\d{2,4})');
+
+  DateTime? _findDate(String raw) {
+    final m = _dateRe.firstMatch(raw);
+    if (m == null) return null;
+    final d = int.tryParse(m.group(1)!) ?? 1;
+    final mo = int.tryParse(m.group(2)!) ?? 1;
+    var y = int.tryParse(m.group(3)!) ?? DateTime.now().year;
+    if (y < 100) y += 2000;
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    return DateTime(y, mo, d);
+  }
+
+  /// Bilinen zincirleri önce arar; bulamazsa fişin üst kısmındaki
+  /// ilk anlamlı satırı mağaza adı kabul eder.
+  String? _findMerchant(List<String> lines) {
+    for (final l in lines.take(8)) {
+      final up = _upper(l);
+      for (final name in _knownStores.keys) {
+        if (up.contains(name)) return _knownStores[name];
+      }
+    }
+    for (final l in lines.take(5)) {
+      final clean = l.replaceAll(RegExp(r'[^A-Za-zÇĞİÖŞÜçğıöşü ]'), '').trim();
+      if (clean.length >= 3 && !_upper(clean).contains('FIS')) {
+        return _titleCase(clean);
+      }
+    }
+    return null;
+  }
+
+  static const _knownStores = {
+    'MIGROS': 'Migros',
+    'MİGROS': 'Migros',
+    'A101': 'A101',
+    'BIM': 'BİM',
+    'BİM': 'BİM',
+    'SOK': 'Şok Market',
+    'ŞOK': 'Şok Market',
+    'CARREFOUR': 'CarrefourSA',
+    'MACRO': 'Macrocenter',
+    'FILE': 'File Market',
+    'SHELL': 'Shell',
+    'OPET': 'Opet',
+    'PETROL OFISI': 'Petrol Ofisi',
+    'ECZANE': 'Eczane',
+    'STARBUCKS': 'Starbucks',
+    'MCDONALD': "McDonald's",
+    'BURGER KING': 'Burger King',
+    'DECATHLON': 'Decathlon',
+    'TEKNOSA': 'Teknosa',
+    'MEDIA MARKT': 'MediaMarkt',
+    'LC WAIKIKI': 'LC Waikiki',
+    'ZARA': 'Zara',
+    'DEFACTO': 'DeFacto',
+    'WATSONS': 'Watsons',
+    'GRATIS': 'Gratis',
+  };
+
+  /// Mağaza adından harcama kategorisini tahmin eder.
+  static ExpenseCategory guessCategory(String? merchant) {
+    final m = _upper(merchant ?? '');
+    bool has(List<String> keys) => keys.any(m.contains);
+
+    if (has(['MIGROS', 'MİGROS', 'A101', 'BIM', 'BİM', 'ŞOK', 'SOK', 'CARREFOUR',
+            'MACRO', 'FILE', 'MARKET'])) {
+      return ExpenseCategory.market;
+    }
+    if (has(['SHELL', 'OPET', 'PETROL', 'BP', 'TOTAL', 'OTOPARK', 'UBER', 'TAKSI',
+            'METRO İSTANBUL', 'İETT'])) {
+      return ExpenseCategory.ulasim;
+    }
+    if (has(['STARBUCKS', 'MCDONALD', 'BURGER', 'KAHVE', 'CAFE', 'RESTAURANT',
+            'LOKANTA', 'PIZZA', 'YEMEK', 'DOMINO'])) {
+      return ExpenseCategory.yemek;
+    }
+    if (has(['ECZANE', 'HASTANE', 'DIS', 'DİŞ', 'KLINIK', 'OPTIK'])) {
+      return ExpenseCategory.saglik;
+    }
+    if (has(['ZARA', 'LC WAIKIKI', 'DEFACTO', 'KOTON', 'MAVI', 'DECATHLON',
+            'BERSHKA', 'PULL'])) {
+      return ExpenseCategory.giyim;
+    }
+    if (has(['BEDAS', 'BEDAŞ', 'İSKİ', 'ISKI', 'IGDAS', 'İGDAŞ', 'TURKCELL',
+            'VODAFONE', 'TELEKOM', 'FATURA'])) {
+      return ExpenseCategory.fatura;
+    }
+    if (has(['SINEMA', 'STEAM', 'NETFLIX', 'SPOTIFY', 'OYUN'])) {
+      return ExpenseCategory.eglence;
+    }
+    return ExpenseCategory.diger;
+  }
+
+  static String _upper(String s) => s
+      .toUpperCase()
+      .replaceAll('i', 'İ')
+      .replaceAll('ı', 'I');
+
+  String _titleCase(String s) => s
+      .split(' ')
+      .where((w) => w.isNotEmpty)
+      .map((w) => w[0].toUpperCase() + w.substring(1).toLowerCase())
+      .join(' ');
+
+  void dispose() => _recognizer.close();
+}

@@ -7,8 +7,13 @@ import '../screens/auth/login_screen.dart';
 import '../screens/auth/register_screen.dart';
 import '../screens/auth/splash_screen.dart';
 import '../screens/bills/bill_list_screen.dart';
+import '../screens/cards/card_form_screen.dart';
+import '../screens/cards/card_list_screen.dart';
 import '../screens/debts/debt_form_screen.dart';
 import '../screens/debts/debt_list_screen.dart';
+import '../screens/expenses/expense_form_screen.dart';
+import '../screens/expenses/expense_list_screen.dart';
+import '../screens/expenses/receipt_scan_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/misc/calendar_screen.dart';
 import '../screens/misc/notifications_screen.dart';
@@ -32,6 +37,11 @@ class AppRoutes {
   static const subs = '/subscriptions';
   static const subForm = '/subscriptions/new';
   static const bills = '/bills';
+  static const cards = '/cards';
+  static const cardForm = '/cards/new';
+  static const expenses = '/expenses';
+  static const expenseForm = '/expenses/new';
+  static const receiptScan = '/expenses/scan';
   static const reports = '/reports';
   static const calendar = '/calendar';
   static const notifications = '/notifications';
@@ -50,6 +60,11 @@ class AppRoutes {
         subs: (_) => const SubListScreen(),
         subForm: (_) => const SubFormScreen(),
         bills: (_) => const BillListScreen(),
+        cards: (_) => const CardListScreen(),
+        cardForm: (_) => const CardFormScreen(),
+        expenses: (_) => const ExpenseListScreen(),
+        expenseForm: (_) => const ExpenseFormScreen(),
+        receiptScan: (_) => const ReceiptScanScreen(),
         reports: (_) => const ReportsScreen(),
         calendar: (_) => const CalendarScreen(),
         notifications: (_) => const NotificationsScreen(),

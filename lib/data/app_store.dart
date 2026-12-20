@@ -247,6 +247,89 @@ class AppStore extends ChangeNotifier {
     ),
   ];
 
+
+  final List<CreditCard> cards = [
+    CreditCard(
+      id: 'c1',
+      bankName: 'Yapı Kredi',
+      nickname: 'World Kart',
+      last4: '4821',
+      holder: 'MELIKE CAGIRAN',
+      brand: CardBrand.visa,
+      limit: 45000,
+      currentDebt: 14200,
+      minPayment: 2130,
+      statementDate: DateTime(DateTime.now().year, DateTime.now().month, 5),
+      dueDate: DateTime(DateTime.now().year, DateTime.now().month, 15),
+      gradient: [Color(0xFF1B3A6B), Color(0xFF2F6FB5)],
+    ),
+    CreditCard(
+      id: 'c2',
+      bankName: 'Garanti BBVA',
+      nickname: 'Bonus',
+      last4: '7390',
+      holder: 'MELIKE CAGIRAN',
+      brand: CardBrand.mastercard,
+      limit: 60000,
+      currentDebt: 8350,
+      minPayment: 1253,
+      statementDate: DateTime(DateTime.now().year, DateTime.now().month, 12),
+      dueDate: DateTime(DateTime.now().year, DateTime.now().month, 22),
+      gradient: [Color(0xFF4B2E83), Color(0xFF8257D9)],
+    ),
+    CreditCard(
+      id: 'c3',
+      bankName: 'Akbank',
+      nickname: 'Axess',
+      last4: '1546',
+      holder: 'BUSE CALTEPE',
+      brand: CardBrand.troy,
+      limit: 25000,
+      currentDebt: 21800,
+      minPayment: 3270,
+      statementDate: DateTime(DateTime.now().year, DateTime.now().month, 20),
+      dueDate: DateTime(DateTime.now().year, DateTime.now().month + 1, 1),
+      gradient: [Color(0xFF8A3B12), Color(0xFFD9772B)],
+    ),
+  ];
+
+  final List<Expense> expenses = [
+    Expense(id: 'e1', merchant: 'Migros', amount: 1247.80, category: ExpenseCategory.market,
+        date: DateTime.now().subtract(const Duration(days: 1)), cardId: 'c1', fromReceipt: true),
+    Expense(id: 'e2', merchant: 'Shell', amount: 2400.00, category: ExpenseCategory.ulasim,
+        date: DateTime.now().subtract(const Duration(days: 2)), cardId: 'c2'),
+    Expense(id: 'e3', merchant: 'Starbucks', amount: 178.00, category: ExpenseCategory.yemek,
+        date: DateTime.now().subtract(const Duration(days: 2)), cardId: 'c1'),
+    Expense(id: 'e4', merchant: 'Zara', amount: 1890.00, category: ExpenseCategory.giyim,
+        date: DateTime.now().subtract(const Duration(days: 4)), cardId: 'c2'),
+    Expense(id: 'e5', merchant: 'A101', amount: 672.30, category: ExpenseCategory.market,
+        date: DateTime.now().subtract(const Duration(days: 5)), cardId: 'c3', fromReceipt: true),
+    Expense(id: 'e6', merchant: 'BEDAŞ', amount: 742.50, category: ExpenseCategory.fatura,
+        date: DateTime.now().subtract(const Duration(days: 6))),
+    Expense(id: 'e7', merchant: 'Uber', amount: 312.40, category: ExpenseCategory.ulasim,
+        date: DateTime.now().subtract(const Duration(days: 7)), cardId: 'c1'),
+    Expense(id: 'e8', merchant: 'Yemeksepeti', amount: 285.00, category: ExpenseCategory.yemek,
+        date: DateTime.now().subtract(const Duration(days: 8)), cardId: 'c3'),
+    Expense(id: 'e9', merchant: 'Eczane Pelin', amount: 256.70, category: ExpenseCategory.saglik,
+        date: DateTime.now().subtract(const Duration(days: 9))),
+    Expense(id: 'e10', merchant: 'Steam', amount: 549.00, category: ExpenseCategory.eglence,
+        date: DateTime.now().subtract(const Duration(days: 11)), cardId: 'c2'),
+    Expense(id: 'e11', merchant: 'Şok Market', amount: 384.50, category: ExpenseCategory.market,
+        date: DateTime.now().subtract(const Duration(days: 12)), cardId: 'c3', fromReceipt: true),
+    Expense(id: 'e12', merchant: 'Decathlon', amount: 1150.00, category: ExpenseCategory.giyim,
+        date: DateTime.now().subtract(const Duration(days: 14)), cardId: 'c1'),
+    Expense(id: 'e13', merchant: 'Metro İstanbul', amount: 150.00, category: ExpenseCategory.ulasim,
+        date: DateTime.now().subtract(const Duration(days: 15))),
+    Expense(id: 'e14', merchant: 'Diş Hekimi', amount: 3500.00, category: ExpenseCategory.saglik,
+        date: DateTime.now().subtract(const Duration(days: 18)), cardId: 'c2'),
+    Expense(id: 'e15', merchant: 'Burger King', amount: 420.00, category: ExpenseCategory.yemek,
+        date: DateTime.now().subtract(const Duration(days: 20)), cardId: 'c3'),
+    Expense(id: 'e16', merchant: 'CarrefourSA', amount: 913.60, category: ExpenseCategory.market,
+        date: DateTime.now().subtract(const Duration(days: 22)), cardId: 'c1', fromReceipt: true),
+  ];
+
+  double monthlyBudget = 20000;
+
   final List<AppNotification> notifications = [
     AppNotification(
       title: 'İnternet faturası gecikti',
@@ -287,9 +370,54 @@ class AppStore extends ChangeNotifier {
   final List<double> monthlyIncome = [32000, 32000, 35000, 35000, 38000, 38000];
   final List<double> monthlyExpense = [24300, 27100, 22800, 29400, 25600, 23900];
 
+
+  double get totalCardDebt => cards.fold(0.0, (s, c) => s + c.currentDebt);
+  double get totalCardLimit => cards.fold(0.0, (s, c) => s + c.limit);
+  double get cardUtilization =>
+      totalCardLimit == 0 ? 0 : totalCardDebt / totalCardLimit;
+  double get totalMinPayment => cards.fold(0.0, (s, c) => s + c.minPayment);
+
+  /// Varlıklardan hem kredi/taksit borçları hem kart borçları düşülür.
+  double get totalLiabilities => totalDebts + totalCardDebt;
+
+  List<Expense> get recentExpenses {
+    final list = [...expenses]..sort((a, b) => b.date.compareTo(a.date));
+    return list;
+  }
+
+  double get expensesThisMonth {
+    final now = DateTime.now();
+    return expenses
+        .where((e) => e.date.year == now.year && e.date.month == now.month)
+        .fold(0.0, (s, e) => s + e.amount);
+  }
+
+  Map<ExpenseCategory, double> get expensesByCategory {
+    final map = <ExpenseCategory, double>{};
+    for (final e in expenses) {
+      map[e.category] = (map[e.category] ?? 0) + e.amount;
+    }
+    final entries = map.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return {for (final e in entries) e.key: e.value};
+  }
+
+  double get budgetUsage =>
+      monthlyBudget == 0 ? 0 : (expensesThisMonth / monthlyBudget);
+
+  CreditCard? cardById(String? id) {
+    if (id == null) return null;
+    for (final c in cards) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
+  List<Expense> expensesOfCard(String cardId) =>
+      recentExpenses.where((e) => e.cardId == cardId).toList();
+
   double get totalAssets => assets.fold(0.0, (s, a) => s + a.value);
   double get totalDebts => debts.fold(0.0, (s, d) => s + d.remaining);
-  double get netWorth => totalAssets - totalDebts;
+  double get netWorth => totalAssets - totalLiabilities;
 
   double get monthlySubscriptionCost =>
       subscriptions.where((s) => s.active).fold(0.0, (s, e) => s + e.monthlyCost);
@@ -330,6 +458,54 @@ class AppStore extends ChangeNotifier {
 
   void logout() {
     isLoggedIn = false;
+    notifyListeners();
+  }
+
+
+  void addCard(CreditCard c) {
+    cards.add(c);
+    notifyListeners();
+  }
+
+  void removeCard(String id) {
+    cards.removeWhere((c) => c.id == id);
+    for (var i = expenses.length - 1; i >= 0; i--) {
+      if (expenses[i].cardId == id) expenses.removeAt(i);
+    }
+    notifyListeners();
+  }
+
+  /// Karta ödeme yapar; borç azalır, kullanılabilir limit artar.
+  void payCard(String id, double amount) {
+    final i = cards.indexWhere((c) => c.id == id);
+    if (i == -1) return;
+    final c = cards[i];
+    final newDebt = (c.currentDebt - amount).clamp(0.0, c.limit);
+    cards[i] = c.copyWith(
+      currentDebt: newDebt,
+      minPayment: newDebt == 0 ? 0 : c.minPayment,
+    );
+    notifyListeners();
+  }
+
+  void addExpense(Expense e) {
+    expenses.add(e);
+    final card = cardById(e.cardId);
+    if (card != null) {
+      final i = cards.indexOf(card);
+      cards[i] = card.copyWith(
+          currentDebt: (card.currentDebt + e.amount).clamp(0.0, card.limit));
+    }
+    notifyListeners();
+  }
+
+  void removeExpense(String id) {
+    expenses.removeWhere((e) => e.id == id);
+    notifyListeners();
+  }
+
+  void setBudget(double v) {
+    monthlyBudget = v;
     notifyListeners();
   }
 
