@@ -161,9 +161,9 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Text(
-                    'Metin tanıma bu ortamda (iOS simülatörü) desteklenmiyor. '
-                    'Gerçek telefonda fiş otomatik okunur; burada akışı '
-                    '"Örnek fiş ile dene" ile görebilirsin.',
+                    'Fiş okuma telefonun kamerasıyla çalışır; bu ortamda '
+                    '(tarayıcı / simülatör) metin tanıma kullanılamıyor. '
+                    'Akışı örnek fiş ile görebilirsin.',
                     style: TextStyle(fontSize: 12.5, height: 1.4),
                   ),
                 ),
@@ -185,23 +185,31 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
             ),
             const SizedBox(height: 16),
           ],
-          ElevatedButton.icon(
-            onPressed: () => _scan(camera: true),
-            icon: const Icon(Icons.photo_camera_outlined),
-            label: const Text('Kamera ile Çek'),
-          ),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: () => _scan(camera: false),
-            icon: const Icon(Icons.photo_library_outlined),
-            label: const Text('Galeriden Seç'),
-          ),
-          const SizedBox(height: 10),
-          TextButton.icon(
-            onPressed: _runDemo,
-            icon: const Icon(Icons.science_outlined, size: 18),
-            label: const Text('Örnek fiş ile dene'),
-          ),
+          if (ReceiptOcr.canPickPhoto) ...[
+            ElevatedButton.icon(
+              onPressed: () => _scan(camera: true),
+              icon: const Icon(Icons.photo_camera_outlined),
+              label: const Text('Kamera ile Çek'),
+            ),
+            const SizedBox(height: 10),
+            OutlinedButton.icon(
+              onPressed: () => _scan(camera: false),
+              icon: const Icon(Icons.photo_library_outlined),
+              label: const Text('Galeriden Seç'),
+            ),
+            const SizedBox(height: 10),
+          ] else
+            ElevatedButton.icon(
+              onPressed: _runDemo,
+              icon: const Icon(Icons.science_outlined),
+              label: const Text('Örnek Fiş ile Dene'),
+            ),
+          if (ReceiptOcr.canPickPhoto)
+            TextButton.icon(
+              onPressed: _runDemo,
+              icon: const Icon(Icons.science_outlined, size: 18),
+              label: const Text('Örnek fiş ile dene'),
+            ),
           const SizedBox(height: 18),
           AppCard(
             color: AppColors.surfaceAlt,
@@ -268,8 +276,11 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
-            child: Image.file(File(r.imagePath),
-                width: 104, height: 140, fit: BoxFit.cover),
+            child: r.imagePath.isEmpty
+                ? Image.asset('assets/ornek_fis.png',
+                    width: 104, height: 140, fit: BoxFit.cover)
+                : Image.file(File(r.imagePath),
+                    width: 104, height: 140, fit: BoxFit.cover),
           ),
           const SizedBox(width: 14),
           Expanded(

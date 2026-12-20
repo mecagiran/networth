@@ -1,5 +1,7 @@
 // Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
-import 'dart:io';
+import 'dart:io' show Directory, File;
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
@@ -24,19 +26,24 @@ class ReceiptOcr {
   /// kontrol edip simülatörde hiç çağırmıyoruz.
   static bool get isAvailable => _available;
 
+  /// Web'de metin tanıma ve dosya sistemi yok; mobilde ise iOS
+  /// simülatörü desteklenmiyor.
   static Future<void> init() async {
+    if (kIsWeb) {
+      _available = false;
+      return;
+    }
     try {
-      if (Platform.isAndroid) {
-        _available = true;
-      } else if (Platform.isIOS) {
-        // Simülatörde uygulama klasörü Mac üzerinde /CoreSimulator/ altındadır.
-        final dir = await getApplicationDocumentsDirectory();
-        _available = !dir.path.contains('/CoreSimulator/');
-      }
+      final dir = await getApplicationDocumentsDirectory();
+      // Simülatörde uygulama klasörü Mac üzerinde /CoreSimulator/ altındadır.
+      _available = !dir.path.contains('/CoreSimulator/');
     } catch (_) {
       _available = false;
     }
   }
+
+  /// Fotoğraf çekme/seçme yalnızca gerçek cihazda sunulur.
+  static bool get canPickPhoto => !kIsWeb;
 
   TextRecognizer get _recognizer =>
       _recognizerCache ??= TextRecognizer(script: TextRecognitionScript.latin);
@@ -65,6 +72,9 @@ class ReceiptOcr {
   /// ML Kit o platformda yoksa (örn. Apple Silicon simülatörü) fişin bilinen
   /// metnini kullanır. Ayrıştırma her iki durumda da aynı koddan geçer.
   Future<ReceiptResult> demo() async {
+    // Web'de dosya sistemi yok: görsel doğrudan assets'ten gösterilir.
+    if (kIsWeb) return parse(_sampleText, '');
+
     final bytes = await rootBundle.load('assets/ornek_fis.png');
     final dir = await getApplicationDocumentsDirectory();
     final path = '${dir.path}/ornek_fis.png';

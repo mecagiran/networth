@@ -1,6 +1,7 @@
 // Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
@@ -17,8 +18,10 @@ class ExpenseDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = AppStore.instance.cardById(expense.cardId);
-    final hasPhoto =
-        expense.receiptPath != null && File(expense.receiptPath!).existsSync();
+    final hasPhoto = !kIsWeb &&
+        expense.receiptPath != null &&
+        expense.receiptPath!.isNotEmpty &&
+        File(expense.receiptPath!).existsSync();
 
     return Scaffold(
       appBar: AppBar(title: const Text('Harcama Detayı')),
