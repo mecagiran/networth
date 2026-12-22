@@ -48,7 +48,8 @@ class _CardListScreenState extends State<CardListScreen> {
               IconButton(
                 icon: const Icon(Icons.add_circle_outline),
                 tooltip: 'Kart ekle',
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.cardForm),
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.cardForm),
               ),
               const SizedBox(width: 8),
             ],
@@ -80,7 +81,8 @@ class _CardListScreenState extends State<CardListScreen> {
                         Expanded(
                           child: StatTile(
                             label: 'Kullanılabilir Limit',
-                            value: Fmt.money(store.totalCardLimit - store.totalCardDebt),
+                            value: Fmt.money(
+                                store.totalCardLimit - store.totalCardDebt),
                             icon: Icons.account_balance_wallet_outlined,
                             color: AppColors.primary,
                             sub: 'Limit ${Fmt.compact(store.totalCardLimit)}',
@@ -90,7 +92,8 @@ class _CardListScreenState extends State<CardListScreen> {
                     ),
                     const SizedBox(height: 20),
                     SizedBox(
-                      height: MediaQuery.of(context).size.width * 0.87 / 1.586 + 6,
+                      height:
+                          MediaQuery.of(context).size.width * 0.87 / 1.586 + 6,
                       child: PageView.builder(
                         controller: _controller,
                         itemCount: cards.length,
@@ -102,7 +105,8 @@ class _CardListScreenState extends State<CardListScreen> {
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (_) => CardDetailScreen(card: cards[i])),
+                                  builder: (_) =>
+                                      CardDetailScreen(card: cards[i])),
                             ),
                           ),
                         ),
@@ -120,7 +124,8 @@ class _CardListScreenState extends State<CardListScreen> {
                           width: active ? 20 : 7,
                           height: 7,
                           decoration: BoxDecoration(
-                            color: active ? AppColors.primary : AppColors.border,
+                            color:
+                                active ? AppColors.primary : AppColors.border,
                             borderRadius: BorderRadius.circular(99),
                           ),
                         );
@@ -161,7 +166,8 @@ class _CardListScreenState extends State<CardListScreen> {
                               value: Fmt.shortDate(selected.dueDate),
                               icon: Icons.event_outlined,
                               color: AppColors.info,
-                              sub: 'Ekstre ${Fmt.shortDate(selected.statementDate)}',
+                              sub:
+                                  'Ekstre ${Fmt.shortDate(selected.statementDate)}',
                             ),
                           ),
                         ]),
@@ -173,7 +179,8 @@ class _CardListScreenState extends State<CardListScreen> {
                           onPressed: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (_) => CardDetailScreen(card: selected)),
+                                builder: (_) =>
+                                    CardDetailScreen(card: selected)),
                           ),
                           icon: const Icon(Icons.receipt_long_outlined),
                           label: const Text('Ekstre ve Ödeme'),
@@ -182,26 +189,33 @@ class _CardListScreenState extends State<CardListScreen> {
                       const SizedBox(height: 22),
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: SectionHeader(title: '${selected.nickname} Harcamaları'),
+                        child: SectionHeader(
+                            title: '${selected.nickname} Harcamaları'),
                       ),
-                      ...store.expensesOfCard(selected.id).take(6).map((e) => Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                            child: PaymentRow(
-                              icon: e.category.icon,
-                              color: e.category.color,
-                              title: e.merchant,
-                              subtitle: '${e.category.label} · ${Fmt.shortDate(e.date)}',
-                              amount: e.amount,
-                              trailingNote: e.fromReceipt ? 'fişten' : null,
-                            ),
-                          )),
+                      ...store
+                          .expensesOfCard(selected.id)
+                          .take(6)
+                          .map((e) => Padding(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                                child: PaymentRow(
+                                  icon: e.category.icon,
+                                  color: e.category.color,
+                                  title: e.merchant,
+                                  subtitle:
+                                      '${e.category.label} · ${Fmt.shortDate(e.date)}',
+                                  amount: e.amount,
+                                  trailingNote: e.fromReceipt ? 'fişten' : null,
+                                ),
+                              )),
                       if (store.expensesOfCard(selected.id).isEmpty)
                         const Padding(
                           padding: EdgeInsets.symmetric(horizontal: 16),
                           child: AppCard(
                             child: Text('Bu kartla yapılmış harcama kaydı yok.',
                                 style: TextStyle(
-                                    color: AppColors.textSecondary, fontSize: 13)),
+                                    color: AppColors.textSecondary,
+                                    fontSize: 13)),
                           ),
                         ),
                     ],
@@ -209,7 +223,8 @@ class _CardListScreenState extends State<CardListScreen> {
                 ),
           floatingActionButton: widget.embedded
               ? FloatingActionButton(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.cardForm),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.cardForm),
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   child: const Icon(Icons.add_card),

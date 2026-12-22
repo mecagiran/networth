@@ -34,7 +34,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
     AppStore.instance.addExpense(Expense(
       id: AppStore.instance.newId(),
       merchant: _merchant.text.trim(),
-      amount: double.parse(_amount.text.replaceAll('.', '').replaceAll(',', '.')),
+      amount:
+          double.parse(_amount.text.replaceAll('.', '').replaceAll(',', '.')),
       date: _date,
       category: _category,
       cardId: _cardId,
@@ -71,22 +72,29 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                   onTap: () => setState(() => _category = c),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: sel ? c.color.withValues(alpha: 0.14) : AppColors.surface,
+                      color: sel
+                          ? c.color.withValues(alpha: 0.14)
+                          : AppColors.surface,
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(
-                          color: sel ? c.color : AppColors.border, width: sel ? 1.6 : 1),
+                          color: sel ? c.color : AppColors.border,
+                          width: sel ? 1.6 : 1),
                     ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(c.icon, size: 22, color: sel ? c.color : AppColors.textSecondary),
-                      const SizedBox(height: 6),
-                      Text(c.label,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: sel ? c.color : AppColors.textSecondary,
-                          )),
-                    ]),
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(c.icon,
+                              size: 22,
+                              color: sel ? c.color : AppColors.textSecondary),
+                          const SizedBox(height: 6),
+                          Text(c.label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w600,
+                                color: sel ? c.color : AppColors.textSecondary,
+                              )),
+                        ]),
                   ),
                 );
               }).toList(),
@@ -100,19 +108,23 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                 hintText: 'Örn. Migros',
                 prefixIcon: Icon(Icons.store_outlined),
               ),
-              validator: (v) => (v == null || v.trim().length < 2) ? 'Mağaza adı gerekli' : null,
+              validator: (v) => (v == null || v.trim().length < 2)
+                  ? 'Mağaza adı gerekli'
+                  : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _amount,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'Tutar',
                 prefixIcon: Icon(Icons.payments_outlined),
                 suffixText: '₺',
               ),
               validator: (v) {
-                final p = double.tryParse((v ?? '').replaceAll('.', '').replaceAll(',', '.'));
+                final p = double.tryParse(
+                    (v ?? '').replaceAll('.', '').replaceAll(',', '.'));
                 if (p == null || p <= 0) return 'Geçerli bir tutar gir';
                 return null;
               },
@@ -130,7 +142,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
               },
               borderRadius: BorderRadius.circular(16),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(16),
@@ -141,10 +154,12 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
                       size: 20, color: AppColors.textSecondary),
                   const SizedBox(width: 12),
                   const Text('Tarih',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+                      style: TextStyle(
+                          color: AppColors.textSecondary, fontSize: 14)),
                   const Spacer(),
                   Text(Fmt.date(_date),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
                   const Icon(Icons.chevron_right, color: AppColors.textMuted),
                 ]),
               ),
@@ -153,7 +168,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
             DropdownButtonFormField<String?>(
               initialValue: _cardId,
               decoration: const InputDecoration(
-                  labelText: 'Ödeme kartı', prefixIcon: Icon(Icons.credit_card)),
+                  labelText: 'Ödeme kartı',
+                  prefixIcon: Icon(Icons.credit_card)),
               items: [
                 const DropdownMenuItem<String?>(
                     value: null, child: Text('Nakit / belirtilmedi')),
@@ -172,7 +188,8 @@ class _ExpenseFormScreenState extends State<ExpenseFormScreen> {
             ),
             const SizedBox(height: 10),
             OutlinedButton(
-                onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Vazgeç')),
           ],
         ),
       ),

@@ -32,7 +32,9 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
   }
 
   double get _amount =>
-      double.tryParse(_amountCtrl.text.replaceAll('.', '').replaceAll(',', '.')) ?? 0;
+      double.tryParse(
+          _amountCtrl.text.replaceAll('.', '').replaceAll(',', '.')) ??
+      0;
   int get _installments => int.tryParse(_installmentCtrl.text) ?? 1;
   // Tutar veya taksit sayısı değişince aylık taksit anında güncellenir.
   double get _monthly => _installments == 0 ? 0 : _amount / _installments;
@@ -53,7 +55,9 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
     AppStore.instance.addDebt(Debt(
       id: AppStore.instance.newId(),
       name: _nameCtrl.text.trim(),
-      creditor: _creditorCtrl.text.trim().isEmpty ? 'Belirtilmedi' : _creditorCtrl.text.trim(),
+      creditor: _creditorCtrl.text.trim().isEmpty
+          ? 'Belirtilmedi'
+          : _creditorCtrl.text.trim(),
       totalAmount: _amount,
       paidAmount: 0,
       totalInstallments: _installments,
@@ -84,7 +88,9 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 hintText: 'Örn. İhtiyaç Kredisi',
                 prefixIcon: Icon(Icons.label_outline),
               ),
-              validator: (v) => (v == null || v.trim().length < 2) ? 'Borç adı gerekli' : null,
+              validator: (v) => (v == null || v.trim().length < 2)
+                  ? 'Borç adı gerekli'
+                  : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -98,7 +104,8 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
             const SizedBox(height: 14),
             TextFormField(
               controller: _amountCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 labelText: 'Toplam borç tutarı',
@@ -106,9 +113,11 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 suffixText: '₺',
               ),
               validator: (v) {
-                final parsed =
-                    double.tryParse((v ?? '').replaceAll('.', '').replaceAll(',', '.'));
-                if (parsed == null || parsed <= 0) return 'Geçerli bir tutar gir';
+                final parsed = double.tryParse(
+                    (v ?? '').replaceAll('.', '').replaceAll(',', '.'));
+                if (parsed == null || parsed <= 0) {
+                  return 'Geçerli bir tutar gir';
+                }
                 return null;
               },
             ),
@@ -134,7 +143,8 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(16),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceAlt,
                   borderRadius: BorderRadius.circular(16),
@@ -145,10 +155,12 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                       size: 20, color: AppColors.textSecondary),
                   const SizedBox(width: 12),
                   const Text('İlk ödeme tarihi',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+                      style: TextStyle(
+                          color: AppColors.textSecondary, fontSize: 14)),
                   const Spacer(),
                   Text(Fmt.date(_firstDue),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
                   const Icon(Icons.chevron_right, color: AppColors.textMuted),
                 ]),
               ),
@@ -159,11 +171,14 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
               child: Column(children: [
                 Row(children: [
                   const IconBadge(
-                      icon: Icons.calculate_outlined, color: AppColors.primary, size: 38),
+                      icon: Icons.calculate_outlined,
+                      color: AppColors.primary,
+                      size: 38),
                   const SizedBox(width: 12),
                   const Expanded(
                       child: Text('Hesaplanan aylık taksit',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13))),
+                          style: TextStyle(
+                              color: AppColors.textSecondary, fontSize: 13))),
                   Text(Fmt.money(_monthly),
                       style: const TextStyle(
                           fontWeight: FontWeight.w800,
@@ -174,11 +189,13 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
                 Row(children: [
                   const Expanded(
                       child: Text('Tahmini bitiş',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13))),
+                          style: TextStyle(
+                              color: AppColors.textSecondary, fontSize: 13))),
                   Text(
-                      Fmt.month(DateTime(
-                          _firstDue.year, _firstDue.month + _installments - 1, _firstDue.day)),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
+                      Fmt.month(DateTime(_firstDue.year,
+                          _firstDue.month + _installments - 1, _firstDue.day)),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 13.5)),
                 ]),
               ]),
             ),
@@ -190,7 +207,8 @@ class _DebtFormScreenState extends State<DebtFormScreen> {
             ),
             const SizedBox(height: 10),
             OutlinedButton(
-                onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Vazgeç')),
           ],
         ),
       ),

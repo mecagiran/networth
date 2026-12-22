@@ -1,5 +1,6 @@
 // Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'dart:io' show Directory, File;
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 
@@ -9,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'models/models.dart';
+import 'web_ocr.dart';
 
 /// Fiş fotoğrafını okuyup tutar, tarih ve market adını çıkarır.
 /// Metin tanıma Google ML Kit ile cihaz üzerinde yapılır, internet gerekmez.
@@ -26,11 +28,11 @@ class ReceiptOcr {
   /// kontrol edip simülatörde hiç çağırmıyoruz.
   static bool get isAvailable => _available;
 
-  /// Web'de metin tanıma ve dosya sistemi yok; mobilde ise iOS
-  /// simülatörü desteklenmiyor.
+  /// Tarayıcıda metin tanıma Tesseract.js ile yapılır; mobilde ML Kit
+  /// kullanılır ama iOS simülatöründe çalışmaz.
   static Future<void> init() async {
     if (kIsWeb) {
-      _available = false;
+      _available = browserOcrSupported;
       return;
     }
     try {
@@ -42,8 +44,9 @@ class ReceiptOcr {
     }
   }
 
-  /// Fotoğraf çekme/seçme yalnızca gerçek cihazda sunulur.
-  static bool get canPickPhoto => !kIsWeb;
+  /// Tarayıcıda da kamera açılabiliyor (input capture), bu yüzden her
+  /// platformda fotoğraf çekme sunulur.
+  static bool get canPickPhoto => true;
 
   TextRecognizer get _recognizer =>
       _recognizerCache ??= TextRecognizer(script: TextRecognitionScript.latin);
@@ -63,6 +66,17 @@ class ReceiptOcr {
     );
     if (shot == null) return null;
 
+    // Tarayıcıda dosya sistemi yok: görsel baytlarla taşınır ve metin
+    // tanıma Tesseract.js ile kullanıcının cihazında yapılır.
+    if (kIsWeb) {
+      final bytes = await shot.readAsBytes();
+      if (!isAvailable) {
+        return ReceiptResult(rawText: '', imagePath: '', imageBytes: bytes);
+      }
+      final text = await recognizeInBrowser(bytes);
+      return parse(text, '', bytes: bytes);
+    }
+
     final saved = await _persist(shot);
     if (!isAvailable) {
       // Metin tanıma yok: fotoğraf kaydedilir, alanları kullanıcı doldurur.
@@ -72,13 +86,21 @@ class ReceiptOcr {
     return parse(text.text, saved);
   }
 
-
   /// Örnek fiş görseliyle akışı çalıştırır. Önce gerçek metin tanımayı dener;
   /// ML Kit o platformda yoksa (örn. Apple Silicon simülatörü) fişin bilinen
   /// metnini kullanır. Ayrıştırma her iki durumda da aynı koddan geçer.
   Future<ReceiptResult> demo() async {
-    // Web'de dosya sistemi yok: görsel doğrudan assets'ten gösterilir.
-    if (kIsWeb) return parse(_sampleText, '');
+    // Web'de örnek fiş de gerçekten taranır: tarayıcı OCR'ı böylece
+    // sunumda canlı olarak gösterilebiliyor.
+    if (kIsWeb) {
+      final data = await rootBundle.load('assets/ornek_fis.png');
+      final bytes = data.buffer.asUint8List();
+      if (isAvailable) {
+        final text = await recognizeInBrowser(bytes);
+        if (text.trim().isNotEmpty) return parse(text, '', bytes: bytes);
+      }
+      return parse(_sampleText, '', bytes: bytes);
+    }
 
     final bytes = await rootBundle.load('assets/ornek_fis.png');
     final dir = await getApplicationDocumentsDirectory();
@@ -87,7 +109,8 @@ class ReceiptOcr {
 
     if (isAvailable) {
       try {
-        final text = await _recognizer.processImage(InputImage.fromFilePath(path));
+        final text =
+            await _recognizer.processImage(InputImage.fromFilePath(path));
         if (text.text.trim().isNotEmpty) return parse(text.text, path);
       } catch (_) {
         // Metin tanıma başarısız; gömülü örnek metne düşülür.
@@ -120,14 +143,15 @@ BIZI TERCIH ETTIGINIZ ICIN TESEKKURLER''';
     final dir = await getApplicationDocumentsDirectory();
     final folder = Directory('${dir.path}/fisler');
     if (!folder.existsSync()) folder.createSync(recursive: true);
-    final target = '${folder.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
+    final target =
+        '${folder.path}/${DateTime.now().millisecondsSinceEpoch}.jpg';
     await File(shot.path).copy(target);
     return target;
   }
 
   /// Ham OCR metnini ayrıştırır. Ayrı bir fonksiyon olduğu için
   /// fotoğraf olmadan da test edilebilir.
-  ReceiptResult parse(String raw, String imagePath) {
+  ReceiptResult parse(String raw, String imagePath, {Uint8List? bytes}) {
     final lines = raw
         .split('\n')
         .map((l) => l.trim())
@@ -140,6 +164,7 @@ BIZI TERCIH ETTIGINIZ ICIN TESEKKURLER''';
       date: _findDate(raw),
       rawText: raw,
       imagePath: imagePath,
+      imageBytes: bytes,
     );
   }
 
@@ -246,27 +271,76 @@ BIZI TERCIH ETTIGINIZ ICIN TESEKKURLER''';
     final m = _upper(merchant ?? '');
     bool has(List<String> keys) => keys.any(m.contains);
 
-    if (has(['MIGROS', 'MİGROS', 'A101', 'BIM', 'BİM', 'ŞOK', 'SOK', 'CARREFOUR',
-            'MACRO', 'FILE', 'MARKET'])) {
+    if (has([
+      'MIGROS',
+      'MİGROS',
+      'A101',
+      'BIM',
+      'BİM',
+      'ŞOK',
+      'SOK',
+      'CARREFOUR',
+      'MACRO',
+      'FILE',
+      'MARKET'
+    ])) {
       return ExpenseCategory.market;
     }
-    if (has(['SHELL', 'OPET', 'PETROL', 'BP', 'TOTAL', 'OTOPARK', 'UBER', 'TAKSI',
-            'METRO İSTANBUL', 'İETT'])) {
+    if (has([
+      'SHELL',
+      'OPET',
+      'PETROL',
+      'BP',
+      'TOTAL',
+      'OTOPARK',
+      'UBER',
+      'TAKSI',
+      'METRO İSTANBUL',
+      'İETT'
+    ])) {
       return ExpenseCategory.ulasim;
     }
-    if (has(['STARBUCKS', 'MCDONALD', 'BURGER', 'KAHVE', 'CAFE', 'RESTAURANT',
-            'LOKANTA', 'PIZZA', 'YEMEK', 'DOMINO'])) {
+    if (has([
+      'STARBUCKS',
+      'MCDONALD',
+      'BURGER',
+      'KAHVE',
+      'CAFE',
+      'RESTAURANT',
+      'LOKANTA',
+      'PIZZA',
+      'YEMEK',
+      'DOMINO'
+    ])) {
       return ExpenseCategory.yemek;
     }
     if (has(['ECZANE', 'HASTANE', 'DIS', 'DİŞ', 'KLINIK', 'OPTIK'])) {
       return ExpenseCategory.saglik;
     }
-    if (has(['ZARA', 'LC WAIKIKI', 'DEFACTO', 'KOTON', 'MAVI', 'DECATHLON',
-            'BERSHKA', 'PULL'])) {
+    if (has([
+      'ZARA',
+      'LC WAIKIKI',
+      'DEFACTO',
+      'KOTON',
+      'MAVI',
+      'DECATHLON',
+      'BERSHKA',
+      'PULL'
+    ])) {
       return ExpenseCategory.giyim;
     }
-    if (has(['BEDAS', 'BEDAŞ', 'İSKİ', 'ISKI', 'IGDAS', 'İGDAŞ', 'TURKCELL',
-            'VODAFONE', 'TELEKOM', 'FATURA'])) {
+    if (has([
+      'BEDAS',
+      'BEDAŞ',
+      'İSKİ',
+      'ISKI',
+      'IGDAS',
+      'İGDAŞ',
+      'TURKCELL',
+      'VODAFONE',
+      'TELEKOM',
+      'FATURA'
+    ])) {
       return ExpenseCategory.fatura;
     }
     if (has(['SINEMA', 'STEAM', 'NETFLIX', 'SPOTIFY', 'OYUN'])) {
@@ -275,10 +349,8 @@ BIZI TERCIH ETTIGINIZ ICIN TESEKKURLER''';
     return ExpenseCategory.diger;
   }
 
-  static String _upper(String s) => s
-      .toUpperCase()
-      .replaceAll('i', 'İ')
-      .replaceAll('ı', 'I');
+  static String _upper(String s) =>
+      s.toUpperCase().replaceAll('i', 'İ').replaceAll('ı', 'I');
 
   String _titleCase(String s) => s
       .split(' ')

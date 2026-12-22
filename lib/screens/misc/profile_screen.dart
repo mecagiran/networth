@@ -25,7 +25,8 @@ class ProfileScreen extends StatelessWidget {
             actions: [
               IconButton(
                 icon: const Icon(Icons.settings_outlined),
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.settings),
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.settings),
               ),
               const SizedBox(width: 8),
             ],
@@ -44,7 +45,8 @@ class ProfileScreen extends StatelessWidget {
                       gradient: AppColors.heroGradient,
                       shape: BoxShape.circle,
                       border: Border.all(
-                          color: AppColors.primaryDark.withValues(alpha: 0.35), width: 2),
+                          color: AppColors.primaryDark.withValues(alpha: 0.35),
+                          width: 2),
                     ),
                     child: Center(
                       child: Text(
@@ -53,7 +55,8 @@ class ProfileScreen extends StatelessWidget {
                             .trim()
                             .split(' ')
                             .where((e) =>
-                                e.isNotEmpty && RegExp(r'[A-Za-zÇĞİÖŞÜçğıöşü]').hasMatch(e[0]))
+                                e.isNotEmpty &&
+                                RegExp(r'[A-Za-zÇĞİÖŞÜçğıöşü]').hasMatch(e[0]))
                             .map((e) => e[0].toUpperCase())
                             .take(2)
                             .join(),
@@ -66,13 +69,16 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   Text(store.user.fullName,
-                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700)),
+                      style: const TextStyle(
+                          fontSize: 19, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 4),
                   Text(store.user.email,
-                      style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                      style: const TextStyle(
+                          color: AppColors.textSecondary, fontSize: 13)),
                   const SizedBox(height: 10),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: BoxDecoration(
                       color: AppColors.primary.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10),
@@ -86,7 +92,6 @@ class ProfileScreen extends StatelessWidget {
                 ]),
               ),
               const SizedBox(height: 16),
-
               Row(children: [
                 Expanded(
                   child: StatTile(
@@ -109,7 +114,6 @@ class ProfileScreen extends StatelessWidget {
                 ),
               ]),
               const SizedBox(height: 24),
-
               const SectionHeader(title: 'Modüller'),
               AppCard(
                 padding: EdgeInsets.zero,
@@ -128,7 +132,8 @@ class ProfileScreen extends StatelessWidget {
                     color: AppColors.warning,
                     title: 'Harcamalar',
                     subtitle: 'Bu ay ${Fmt.money(store.expensesThisMonth)}',
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.expenses),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.expenses),
                   ),
                   const Divider(),
                   _MenuItem(
@@ -136,16 +141,20 @@ class ProfileScreen extends StatelessWidget {
                     color: AppColors.primary,
                     title: 'Fiş Tara',
                     subtitle: 'Fişten otomatik gider ekle',
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.receiptScan),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.receiptScan),
                   ),
                   const Divider(),
                   _MenuItem(
                     icon: Icons.receipt_long_outlined,
                     color: AppColors.purple,
                     title: 'Faturalarım',
-                    subtitle: '${store.bills.where((b) => !b.isPaid).length} ödenecek fatura',
-                    onTap: () => Navigator.push(context,
-                        MaterialPageRoute(builder: (_) => const BillListScreen())),
+                    subtitle:
+                        '${store.bills.where((b) => !b.isPaid).length} ödenecek fatura',
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const BillListScreen())),
                   ),
                   const Divider(),
                   _MenuItem(
@@ -153,7 +162,8 @@ class ProfileScreen extends StatelessWidget {
                     color: AppColors.info,
                     title: 'Raporlar',
                     subtitle: 'Net değer trendi ve analizler',
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.reports),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.reports),
                   ),
                   const Divider(),
                   _MenuItem(
@@ -161,7 +171,8 @@ class ProfileScreen extends StatelessWidget {
                     color: AppColors.warning,
                     title: 'Ödeme Takvimi',
                     subtitle: 'Yaklaşan tüm ödemeler',
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.calendar),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.calendar),
                   ),
                   const Divider(),
                   _MenuItem(
@@ -169,7 +180,8 @@ class ProfileScreen extends StatelessWidget {
                     color: AppColors.danger,
                     title: 'Bildirimler',
                     subtitle: '${store.unreadNotificationCount} okunmamış',
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.notifications),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.notifications),
                   ),
                 ]),
               ),
@@ -183,7 +195,8 @@ class ProfileScreen extends StatelessWidget {
                     color: AppColors.textSecondary,
                     title: 'Ayarlar',
                     subtitle: 'Bildirim, güvenlik, para birimi',
-                    onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.settings),
                   ),
                   const Divider(),
                   _MenuItem(
@@ -192,7 +205,9 @@ class ProfileScreen extends StatelessWidget {
                     title: 'Yardım ve Destek',
                     subtitle: 'Sık sorulan sorular',
                     onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Yardım içeriği bu sürümde bulunmuyor.')),
+                      const SnackBar(
+                          content:
+                              Text('Yardım içeriği bu sürümde bulunmuyor.')),
                     ),
                   ),
                   const Divider(),
@@ -207,7 +222,8 @@ class ProfileScreen extends StatelessWidget {
                         builder: (ctx) => AlertDialog(
                           backgroundColor: AppColors.surface,
                           title: const Text('Çıkış yap'),
-                          content: const Text('Hesabından çıkmak istediğine emin misin?'),
+                          content: const Text(
+                              'Hesabından çıkmak istediğine emin misin?'),
                           actions: [
                             TextButton(
                                 onPressed: () => Navigator.pop(ctx, false),
@@ -232,7 +248,8 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 20),
               Center(
                 child: Text('NetWorth · Sürüm 1.0',
-                    style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
+                    style: const TextStyle(
+                        color: AppColors.textMuted, fontSize: 11.5)),
               ),
             ],
           ),
@@ -266,11 +283,15 @@ class _MenuItem extends StatelessWidget {
           IconBadge(icon: icon, color: color, size: 42),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title,
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 14.5)),
               const SizedBox(height: 2),
               Text(subtitle,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 12)),
             ]),
           ),
           const Icon(Icons.chevron_right, color: AppColors.textMuted),

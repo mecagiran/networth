@@ -1,4 +1,6 @@
 // Ortak dosya | Melike Çağıran & Buse Çaltepe
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import '../../core/app_theme.dart';
 
@@ -80,7 +82,8 @@ class Debt {
   });
 
   double get remaining => totalAmount - paidAmount;
-  double get progress => totalAmount == 0 ? 0 : (paidAmount / totalAmount).clamp(0, 1);
+  double get progress =>
+      totalAmount == 0 ? 0 : (paidAmount / totalAmount).clamp(0, 1);
 }
 
 class Subscription {
@@ -182,7 +185,8 @@ class AppUser {
   final String fullName;
   final String email;
   final String memberSince;
-  const AppUser({required this.fullName, required this.email, required this.memberSince});
+  const AppUser(
+      {required this.fullName, required this.email, required this.memberSince});
 }
 
 enum CardBrand { visa, mastercard, troy, amex }
@@ -245,7 +249,16 @@ class CreditCard {
       );
 }
 
-enum ExpenseCategory { market, yemek, ulasim, fatura, giyim, saglik, eglence, diger }
+enum ExpenseCategory {
+  market,
+  yemek,
+  ulasim,
+  fatura,
+  giyim,
+  saglik,
+  eglence,
+  diger
+}
 
 extension ExpenseCategoryX on ExpenseCategory {
   String get label => switch (this) {
@@ -316,12 +329,16 @@ class ReceiptResult {
   final String rawText;
   final String imagePath;
 
+  /// Tarayıcıda dosya sistemi olmadığı için görsel baytlarıyla taşınır.
+  final Uint8List? imageBytes;
+
   const ReceiptResult({
     this.merchant,
     this.total,
     this.date,
     required this.rawText,
     required this.imagePath,
+    this.imageBytes,
   });
 
   bool get isEmpty => merchant == null && total == null;

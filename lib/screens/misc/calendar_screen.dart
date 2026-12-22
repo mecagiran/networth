@@ -29,15 +29,15 @@ class _CalendarScreenState extends State<CalendarScreen> {
       }
     }
 
-    final firstWeekday = DateTime(_month.year, _month.month, 1).weekday; // 1=Pazartesi
+    final firstWeekday =
+        DateTime(_month.year, _month.month, 1).weekday; // 1=Pazartesi
     // Bir sonraki ayın "sıfırıncı" günü, bu ayın son günüdür.
     final daysInMonth = DateTime(_month.year, _month.month + 1, 0).day;
     final selectedPayments = _selected == null
         ? <UpcomingPayment>[]
         : (byDay[_selected!.day] ?? <UpcomingPayment>[]);
-    final monthTotal = byDay.values
-        .expand((e) => e)
-        .fold(0.0, (s, p) => s + p.amount);
+    final monthTotal =
+        byDay.values.expand((e) => e).fold(0.0, (s, p) => s + p.amount);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Ödeme Takvimi')),
@@ -55,7 +55,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 Expanded(
                   child: Text(Fmt.month(_month),
                       textAlign: TextAlign.center,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w700)),
                 ),
                 IconButton(
                   icon: const Icon(Icons.chevron_right),
@@ -82,7 +83,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 children: [
-                  for (var i = 1; i < firstWeekday; i++) const SizedBox.shrink(),
+                  for (var i = 1; i < firstWeekday; i++)
+                    const SizedBox.shrink(),
                   for (var day = 1; day <= daysInMonth; day++)
                     _DayCell(
                       day: day,
@@ -93,8 +95,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       isSelected: _selected?.day == day &&
                           _selected?.month == _month.month &&
                           _selected?.year == _month.year,
-                      onTap: () => setState(
-                          () => _selected = DateTime(_month.year, _month.month, day)),
+                      onTap: () => setState(() =>
+                          _selected = DateTime(_month.year, _month.month, day)),
                     ),
                 ],
               ),
@@ -131,11 +133,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
             AppCard(
               child: Row(children: [
                 const IconBadge(
-                    icon: Icons.check_circle_outline, color: AppColors.primary, size: 40),
+                    icon: Icons.check_circle_outline,
+                    color: AppColors.primary,
+                    size: 40),
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Text('Bu gün için planlanmış bir ödeme yok.',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                      style: TextStyle(
+                          color: AppColors.textSecondary, fontSize: 13)),
                 ),
               ]),
             )
@@ -203,7 +208,8 @@ class _DayCell extends StatelessWidget {
           Text('$day',
               style: TextStyle(
                 fontSize: 13,
-                fontWeight: isSelected || isToday ? FontWeight.w800 : FontWeight.w500,
+                fontWeight:
+                    isSelected || isToday ? FontWeight.w800 : FontWeight.w500,
                 color: isSelected ? AppColors.onPrimary : AppColors.textPrimary,
               )),
           const SizedBox(height: 3),

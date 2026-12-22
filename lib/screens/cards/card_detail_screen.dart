@@ -63,7 +63,9 @@ class CardDetailScreen extends StatelessWidget {
             children: [
               CreditCardView(card: current),
               const SizedBox(height: 20),
-              AppCard(padding: const EdgeInsets.all(18), child: CardUsageBar(card: current)),
+              AppCard(
+                  padding: const EdgeInsets.all(18),
+                  child: CardUsageBar(card: current)),
               const SizedBox(height: 22),
               const SectionHeader(title: 'Ekstre Bilgileri'),
               AppCard(
@@ -86,15 +88,16 @@ class CardDetailScreen extends StatelessWidget {
               const SizedBox(height: 18),
               if (current.currentDebt > 0) ...[
                 ElevatedButton.icon(
-                  onPressed: () => _pay(context, store, current, current.currentDebt,
-                      'Ekstrenin tamamı ödendi.'),
+                  onPressed: () => _pay(context, store, current,
+                      current.currentDebt, 'Ekstrenin tamamı ödendi.'),
                   icon: const Icon(Icons.check_circle_outline),
-                  label: Text('Tamamını Öde (${Fmt.money(current.currentDebt)})'),
+                  label:
+                      Text('Tamamını Öde (${Fmt.money(current.currentDebt)})'),
                 ),
                 const SizedBox(height: 10),
                 OutlinedButton.icon(
-                  onPressed: () => _pay(context, store, current, current.minPayment,
-                      'Asgari ödeme yapıldı.'),
+                  onPressed: () => _pay(context, store, current,
+                      current.minPayment, 'Asgari ödeme yapıldı.'),
                   icon: const Icon(Icons.payments_outlined),
                   label: Text('Asgari Öde (${Fmt.money(current.minPayment)})'),
                 ),
@@ -103,11 +106,15 @@ class CardDetailScreen extends StatelessWidget {
                   color: AppColors.surfaceAlt,
                   child: Row(children: const [
                     IconBadge(
-                        icon: Icons.verified_outlined, color: AppColors.primary, size: 38),
+                        icon: Icons.verified_outlined,
+                        color: AppColors.primary,
+                        size: 38),
                     SizedBox(width: 12),
                     Expanded(
-                      child: Text('Bu kartın borcu kalmadı. Limitin tamamı kullanılabilir.',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                      child: Text(
+                          'Bu kartın borcu kalmadı. Limitin tamamı kullanılabilir.',
+                          style: TextStyle(
+                              color: AppColors.textSecondary, fontSize: 13)),
                     ),
                   ]),
                 ),
@@ -116,7 +123,8 @@ class CardDetailScreen extends StatelessWidget {
               if (txns.isEmpty)
                 const AppCard(
                   child: Text('Bu kartla yapılmış harcama kaydı yok.',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
+                      style: TextStyle(
+                          color: AppColors.textSecondary, fontSize: 13)),
                 )
               else
                 ...txns.map((e) => Padding(
@@ -137,7 +145,8 @@ class CardDetailScreen extends StatelessWidget {
     );
   }
 
-  void _pay(BuildContext context, AppStore store, CreditCard c, double amount, String msg) {
+  void _pay(BuildContext context, AppStore store, CreditCard c, double amount,
+      String msg) {
     store.payCard(c.id, amount);
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
@@ -145,9 +154,12 @@ class CardDetailScreen extends StatelessWidget {
   Widget _row(String label, String value, {Color? color}) => Row(children: [
         Expanded(
             child: Text(label,
-                style: const TextStyle(color: AppColors.textSecondary, fontSize: 13.5))),
+                style: const TextStyle(
+                    color: AppColors.textSecondary, fontSize: 13.5))),
         Text(value,
             style: TextStyle(
-                fontWeight: FontWeight.w700, fontSize: 14, color: color ?? AppColors.textPrimary)),
+                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                color: color ?? AppColors.textPrimary)),
       ]);
 }

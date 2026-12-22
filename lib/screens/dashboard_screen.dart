@@ -42,16 +42,19 @@ class DashboardScreen extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Text('Merhaba 👋',
-                    style: TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                    style: TextStyle(
+                        fontSize: 13, color: AppColors.textSecondary)),
                 Text(store.user.fullName,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+                    style: const TextStyle(
+                        fontSize: 18, fontWeight: FontWeight.w700)),
               ],
             ),
             actions: [
               Stack(children: [
                 IconButton(
                   icon: const Icon(Icons.notifications_outlined),
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.notifications),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.notifications),
                 ),
                 if (store.unreadNotificationCount > 0)
                   Positioned(
@@ -72,7 +75,8 @@ class DashboardScreen extends StatelessWidget {
               ]),
               IconButton(
                 icon: const Icon(Icons.pie_chart_outline),
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.reports),
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.reports),
               ),
               const SizedBox(width: 8),
             ],
@@ -100,7 +104,8 @@ class DashboardScreen extends StatelessWidget {
                     child: SectionHeader(
                       title: 'Kartlarım',
                       actionLabel: 'Tümü',
-                      onAction: () => Navigator.pushNamed(context, AppRoutes.cards),
+                      onAction: () =>
+                          Navigator.pushNamed(context, AppRoutes.cards),
                     ),
                   ),
                   SizedBox(
@@ -118,7 +123,8 @@ class DashboardScreen extends StatelessWidget {
                           onTap: () => Navigator.push(
                             context,
                             MaterialPageRoute(
-                                builder: (_) => CardDetailScreen(card: store.cards[i])),
+                                builder: (_) =>
+                                    CardDetailScreen(card: store.cards[i])),
                           ),
                         ),
                       ),
@@ -170,7 +176,8 @@ class DashboardScreen extends StatelessWidget {
                           value: Fmt.money(store.monthlySubscriptionCost),
                           icon: Icons.autorenew,
                           color: AppColors.info,
-                          sub: '${store.subscriptions.where((s) => s.active).length} aktif',
+                          sub:
+                              '${store.subscriptions.where((s) => s.active).length} aktif',
                         ),
                       ),
                     ]),
@@ -184,7 +191,8 @@ class DashboardScreen extends StatelessWidget {
                   child: SectionHeader(
                     title: 'Aylık Bütçe',
                     actionLabel: 'Harcamalar',
-                    onAction: () => Navigator.pushNamed(context, AppRoutes.expenses),
+                    onAction: () =>
+                        Navigator.pushNamed(context, AppRoutes.expenses),
                   ),
                 ),
                 Padding(
@@ -221,7 +229,8 @@ class DashboardScreen extends StatelessWidget {
                   child: SectionHeader(
                     title: 'Varlık Dağılımı',
                     actionLabel: 'Tümü',
-                    onAction: () => Navigator.pushNamed(context, AppRoutes.assets),
+                    onAction: () =>
+                        Navigator.pushNamed(context, AppRoutes.assets),
                   ),
                 ),
                 Padding(
@@ -237,7 +246,8 @@ class DashboardScreen extends StatelessWidget {
                       const SizedBox(height: 8),
                       const Divider(),
                       const SizedBox(height: 8),
-                      ChartLegend(data: breakdown, colors: AppColors.chartPalette),
+                      ChartLegend(
+                          data: breakdown, colors: AppColors.chartPalette),
                     ]),
                   ),
                 ),
@@ -249,7 +259,8 @@ class DashboardScreen extends StatelessWidget {
                   child: SectionHeader(
                     title: 'Yaklaşan Ödemeler',
                     actionLabel: 'Takvim',
-                    onAction: () => Navigator.pushNamed(context, AppRoutes.calendar),
+                    onAction: () =>
+                        Navigator.pushNamed(context, AppRoutes.calendar),
                   ),
                 ),
                 ...upcoming.map((p) => Padding(
@@ -280,25 +291,29 @@ class DashboardScreen extends StatelessWidget {
                         icon: Icons.document_scanner_outlined,
                         label: 'Fiş Tara',
                         color: AppColors.primary,
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.receiptScan),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.receiptScan),
                       ),
                       _QuickAction(
                         icon: Icons.savings_outlined,
                         label: 'Varlıklar',
                         color: AppColors.primary,
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.assets),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.assets),
                       ),
                       _QuickAction(
                         icon: Icons.credit_score_outlined,
                         label: 'Borçlar',
                         color: AppColors.danger,
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.debts),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.debts),
                       ),
                       _QuickAction(
                         icon: Icons.autorenew,
                         label: 'Abonelik',
                         color: AppColors.info,
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.subs),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.subs),
                       ),
                     ]),
                     const SizedBox(height: 12),
@@ -307,26 +322,31 @@ class DashboardScreen extends StatelessWidget {
                         icon: Icons.receipt_long_outlined,
                         label: 'Faturalar',
                         color: AppColors.purple,
-                        onTap: () => Navigator.push(context,
-                            MaterialPageRoute(builder: (_) => const BillListScreen())),
+                        onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                                builder: (_) => const BillListScreen())),
                       ),
                       _QuickAction(
                         icon: Icons.insert_chart_outlined,
                         label: 'Raporlar',
                         color: AppColors.info,
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.reports),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.reports),
                       ),
                       _QuickAction(
                         icon: Icons.calendar_month_outlined,
                         label: 'Takvim',
                         color: AppColors.warning,
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.calendar),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.calendar),
                       ),
                       _QuickAction(
                         icon: Icons.add_card,
                         label: 'Kart Ekle',
                         color: AppColors.purple,
-                        onTap: () => Navigator.pushNamed(context, AppRoutes.cardForm),
+                        onTap: () =>
+                            Navigator.pushNamed(context, AppRoutes.cardForm),
                       ),
                     ]),
                   ]),
@@ -339,7 +359,8 @@ class DashboardScreen extends StatelessWidget {
                   child: SectionHeader(
                     title: 'Son Harcamalar',
                     actionLabel: 'Tümü',
-                    onAction: () => Navigator.pushNamed(context, AppRoutes.expenses),
+                    onAction: () =>
+                        Navigator.pushNamed(context, AppRoutes.expenses),
                   ),
                 ),
                 ...store.recentExpenses.take(4).map((e) => Padding(
@@ -348,7 +369,8 @@ class DashboardScreen extends StatelessWidget {
                         icon: e.category.icon,
                         color: e.category.color,
                         title: e.merchant,
-                        subtitle: '${e.category.label} · ${Fmt.shortDate(e.date)}',
+                        subtitle:
+                            '${e.category.label} · ${Fmt.shortDate(e.date)}',
                         amount: e.amount,
                         trailingNote: e.fromReceipt ? 'fişten' : null,
                         onTap: () => Navigator.push(
@@ -442,9 +464,11 @@ class _NetWorthCard extends StatelessWidget {
         ),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('$label ',
-              style: const TextStyle(color: AppColors.onHeroMuted, fontSize: 11.5)),
+              style: const TextStyle(
+                  color: AppColors.onHeroMuted, fontSize: 11.5)),
           Text(value,
-              style: AppText.money.copyWith(color: AppColors.onHero, fontSize: 12.5)),
+              style: AppText.money
+                  .copyWith(color: AppColors.onHero, fontSize: 12.5)),
         ]),
       );
 }
@@ -464,7 +488,10 @@ class _QuickAction extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
   const _QuickAction(
-      {required this.icon, required this.label, required this.color, required this.onTap});
+      {required this.icon,
+      required this.label,
+      required this.color,
+      required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -476,7 +503,8 @@ class _QuickAction extends StatelessWidget {
           child: AppCard(
             onTap: onTap,
             padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+            child:
+                Column(mainAxisAlignment: MainAxisAlignment.center, children: [
               IconBadge(icon: icon, color: color, size: 38),
               const SizedBox(height: 7),
               Text(label,

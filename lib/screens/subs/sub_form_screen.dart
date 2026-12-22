@@ -24,14 +24,28 @@ class _SubFormScreenState extends State<SubFormScreen> {
   IconData _icon = Icons.movie_outlined;
   Color _color = AppColors.info;
 
-  final _categories = ['Eğlence', 'Müzik', 'Depolama', 'Yazılım', 'Sağlık', 'Eğitim', 'Diğer'];
+  final _categories = [
+    'Eğlence',
+    'Müzik',
+    'Depolama',
+    'Yazılım',
+    'Sağlık',
+    'Eğitim',
+    'Diğer'
+  ];
 
   // Sık kullanılan servisler için hazır şablonlar.
   final _presets = [
     ('Netflix', 229.99, 'Eğlence', Icons.movie_outlined, Color(0xFFE50914)),
     ('Spotify', 99.99, 'Müzik', Icons.headphones_outlined, Color(0xFF1DB954)),
     ('iCloud+', 59.99, 'Depolama', Icons.cloud_outlined, Color(0xFF5B8CFF)),
-    ('YouTube', 119.99, 'Eğlence', Icons.play_circle_outline, Color(0xFFFF0000)),
+    (
+      'YouTube',
+      119.99,
+      'Eğlence',
+      Icons.play_circle_outline,
+      Color(0xFFFF0000)
+    ),
   ];
 
   @override
@@ -68,7 +82,8 @@ class _SubFormScreenState extends State<SubFormScreen> {
       id: AppStore.instance.newId(),
       name: _nameCtrl.text.trim(),
       category: _category,
-      price: double.parse(_priceCtrl.text.replaceAll('.', '').replaceAll(',', '.')),
+      price: double.parse(
+          _priceCtrl.text.replaceAll('.', '').replaceAll(',', '.')),
       period: _period,
       nextRenewal: _renewal,
       color: _color,
@@ -110,14 +125,18 @@ class _SubFormScreenState extends State<SubFormScreen> {
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: AppColors.border),
                       ),
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        IconBadge(icon: p.$4, color: p.$5, size: 36),
-                        const SizedBox(height: 8),
-                        Text(p.$1,
-                            style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                      ]),
+                      child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            IconBadge(icon: p.$4, color: p.$5, size: 36),
+                            const SizedBox(height: 8),
+                            Text(p.$1,
+                                style: const TextStyle(
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w600),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis),
+                          ]),
                     ),
                   );
                 },
@@ -132,36 +151,47 @@ class _SubFormScreenState extends State<SubFormScreen> {
                 hintText: 'Örn. Netflix Standart',
                 prefixIcon: Icon(Icons.label_outline),
               ),
-              validator: (v) => (v == null || v.trim().length < 2) ? 'Abonelik adı gerekli' : null,
+              validator: (v) => (v == null || v.trim().length < 2)
+                  ? 'Abonelik adı gerekli'
+                  : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _priceCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'Tutar',
                 prefixIcon: Icon(Icons.payments_outlined),
                 suffixText: '₺',
               ),
               validator: (v) {
-                final parsed =
-                    double.tryParse((v ?? '').replaceAll('.', '').replaceAll(',', '.'));
-                if (parsed == null || parsed <= 0) return 'Geçerli bir tutar gir';
+                final parsed = double.tryParse(
+                    (v ?? '').replaceAll('.', '').replaceAll(',', '.'));
+                if (parsed == null || parsed <= 0) {
+                  return 'Geçerli bir tutar gir';
+                }
                 return null;
               },
             ),
             const SizedBox(height: 16),
             SegmentedButton<String>(
               segments: const [
-                ButtonSegment(value: 'Aylık', label: Text('Aylık'), icon: Icon(Icons.repeat)),
                 ButtonSegment(
-                    value: 'Yıllık', label: Text('Yıllık'), icon: Icon(Icons.calendar_today)),
+                    value: 'Aylık',
+                    label: Text('Aylık'),
+                    icon: Icon(Icons.repeat)),
+                ButtonSegment(
+                    value: 'Yıllık',
+                    label: Text('Yıllık'),
+                    icon: Icon(Icons.calendar_today)),
               ],
               selected: {_period},
               onSelectionChanged: (s) => setState(() => _period = s.first),
               style: SegmentedButton.styleFrom(
                 backgroundColor: AppColors.surfaceAlt,
-                selectedBackgroundColor: AppColors.primary.withValues(alpha: 0.2),
+                selectedBackgroundColor:
+                    AppColors.primary.withValues(alpha: 0.2),
                 selectedForegroundColor: AppColors.primary,
                 side: const BorderSide(color: AppColors.border),
               ),
@@ -184,20 +214,24 @@ class _SubFormScreenState extends State<SubFormScreen> {
               onTap: _pickDate,
               borderRadius: BorderRadius.circular(16),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceAlt,
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: AppColors.border),
                 ),
                 child: Row(children: [
-                  const Icon(Icons.event_outlined, size: 20, color: AppColors.textSecondary),
+                  const Icon(Icons.event_outlined,
+                      size: 20, color: AppColors.textSecondary),
                   const SizedBox(width: 12),
                   const Text('Sonraki yenileme',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+                      style: TextStyle(
+                          color: AppColors.textSecondary, fontSize: 14)),
                   const Spacer(),
                   Text(Fmt.date(_renewal),
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 14)),
                   const Icon(Icons.chevron_right, color: AppColors.textMuted),
                 ]),
               ),
@@ -210,7 +244,8 @@ class _SubFormScreenState extends State<SubFormScreen> {
             ),
             const SizedBox(height: 10),
             OutlinedButton(
-                onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Vazgeç')),
           ],
         ),
       ),

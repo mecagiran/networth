@@ -12,7 +12,8 @@ class CreditCardView extends StatelessWidget {
   final VoidCallback? onTap;
   final bool compact;
 
-  const CreditCardView({super.key, required this.card, this.onTap, this.compact = false});
+  const CreditCardView(
+      {super.key, required this.card, this.onTap, this.compact = false});
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +57,9 @@ class CreditCardView extends StatelessWidget {
                       )),
                 ]),
                 const Spacer(),
-                Icon(Icons.wifi, color: Colors.white.withValues(alpha: 0.85), size: compact ? 18 : 22),
+                Icon(Icons.wifi,
+                    color: Colors.white.withValues(alpha: 0.85),
+                    size: compact ? 18 : 22),
               ]),
               SizedBox(height: compact ? 8 : 16),
               _chip(compact),
@@ -73,25 +76,27 @@ class CreditCardView extends StatelessWidget {
               SizedBox(height: compact ? 6 : 12),
               Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('KART SAHİBİ',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.6),
-                          fontSize: 7.5,
-                          letterSpacing: 1.1,
-                          fontWeight: FontWeight.w700,
-                        )),
-                    const SizedBox(height: 2),
-                    Text(card.holder,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: compact ? 10.5 : 12,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.6,
-                        )),
-                  ]),
+                  child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('KART SAHİBİ',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.6),
+                              fontSize: 7.5,
+                              letterSpacing: 1.1,
+                              fontWeight: FontWeight.w700,
+                            )),
+                        const SizedBox(height: 2),
+                        Text(card.holder,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: compact ? 10.5 : 12,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: 0.6,
+                            )),
+                      ]),
                 ),
                 Text(card.brand.label,
                     style: TextStyle(
@@ -162,7 +167,8 @@ class CardUsageBar extends StatelessWidget {
       Row(children: [
         _stat('Kullanılan', Fmt.money(card.currentDebt), color),
         const Spacer(),
-        _stat('Kullanılabilir', Fmt.money(card.available), AppColors.textPrimary,
+        _stat(
+            'Kullanılabilir', Fmt.money(card.available), AppColors.textPrimary,
             alignEnd: true),
       ]),
       const SizedBox(height: 10),
@@ -181,19 +187,25 @@ class CardUsageBar extends StatelessWidget {
             style: const TextStyle(color: AppColors.textMuted, fontSize: 11.5)),
         const Spacer(),
         Text('%${(u * 100).toStringAsFixed(0)} doluluk',
-            style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w700)),
+            style: TextStyle(
+                color: color, fontSize: 11.5, fontWeight: FontWeight.w700)),
       ]),
     ]);
   }
 
-  Widget _stat(String label, String value, Color color, {bool alignEnd = false}) {
+  Widget _stat(String label, String value, Color color,
+      {bool alignEnd = false}) {
     return Column(
-      crossAxisAlignment: alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      crossAxisAlignment:
+          alignEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 11.5)),
+        Text(label,
+            style: const TextStyle(
+                color: AppColors.textSecondary, fontSize: 11.5)),
         const SizedBox(height: 2),
         Text(value,
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: color)),
+            style: TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w800, color: color)),
       ],
     );
   }

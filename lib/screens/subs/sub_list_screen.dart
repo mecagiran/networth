@@ -39,7 +39,8 @@ class _SubListScreenState extends State<SubListScreen> {
         // Kategori bazlı aylık maliyet; yıllık abonelikler de aylığa çevriliyor.
         final byCategory = <String, double>{};
         for (final s in all.where((s) => s.active)) {
-          byCategory[s.category] = (byCategory[s.category] ?? 0) + s.monthlyCost;
+          byCategory[s.category] =
+              (byCategory[s.category] ?? 0) + s.monthlyCost;
         }
 
         return Scaffold(
@@ -50,7 +51,8 @@ class _SubListScreenState extends State<SubListScreen> {
               IconButton(
                 icon: const Icon(Icons.add_circle_outline),
                 tooltip: 'Abonelik ekle',
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.subForm),
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.subForm),
               ),
               const SizedBox(width: 8),
             ],
@@ -93,7 +95,8 @@ class _SubListScreenState extends State<SubListScreen> {
                     const SizedBox(height: 8),
                     const Divider(),
                     const SizedBox(height: 8),
-                    ChartLegend(data: byCategory, colors: AppColors.chartPalette),
+                    ChartLegend(
+                        data: byCategory, colors: AppColors.chartPalette),
                   ]),
                 ),
                 const SizedBox(height: 22),
@@ -119,7 +122,8 @@ class _SubListScreenState extends State<SubListScreen> {
           ),
           floatingActionButton: widget.embedded
               ? FloatingActionButton(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.subForm),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.subForm),
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   child: const Icon(Icons.add),
@@ -150,34 +154,40 @@ class _SubRow extends StatelessWidget {
           IconBadge(icon: sub.icon, color: sub.color, size: 46),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 Flexible(
                   child: Text(sub.name,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w600, fontSize: 15),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis),
                 ),
                 if (!sub.active) ...[
                   const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(
                       color: AppColors.textMuted.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: const Text('Pasif',
-                        style: TextStyle(fontSize: 10, color: AppColors.textSecondary)),
+                        style: TextStyle(
+                            fontSize: 10, color: AppColors.textSecondary)),
                   ),
                 ],
               ]),
               const SizedBox(height: 3),
               Text('${sub.category} · ${sub.period}',
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 12)),
               const SizedBox(height: 4),
               Row(children: [
                 Icon(Icons.autorenew,
-                    size: 12, color: soon ? AppColors.warning : AppColors.textMuted),
+                    size: 12,
+                    color: soon ? AppColors.warning : AppColors.textMuted),
                 const SizedBox(width: 4),
                 Text(Fmt.relativeDays(sub.nextRenewal),
                     style: TextStyle(
@@ -190,9 +200,11 @@ class _SubRow extends StatelessWidget {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(Fmt.money(sub.price),
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             Text('/${sub.period == 'Yıllık' ? 'yıl' : 'ay'}',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 11)),
           ]),
         ]),
       ),

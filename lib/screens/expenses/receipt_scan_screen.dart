@@ -1,6 +1,7 @@
 // Modül 2 — Abonelik, Fatura ve Hesap | Buse Çaltepe
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../../core/app_theme.dart';
@@ -48,7 +49,8 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
     final r = await ReceiptOcr.instance.demo();
     if (!mounted) return;
     _merchant.text = r.merchant ?? '';
-    _amount.text = r.total == null ? '' : r.total!.toStringAsFixed(2).replaceAll('.', ',');
+    _amount.text =
+        r.total == null ? '' : r.total!.toStringAsFixed(2).replaceAll('.', ',');
     _date = r.date ?? DateTime.now();
     _category = ReceiptOcr.guessCategory(r.merchant);
     setState(() {
@@ -70,7 +72,9 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
         return;
       }
       _merchant.text = r.merchant ?? '';
-      _amount.text = r.total == null ? '' : r.total!.toStringAsFixed(2).replaceAll('.', ',');
+      _amount.text = r.total == null
+          ? ''
+          : r.total!.toStringAsFixed(2).replaceAll('.', ',');
       _date = r.date ?? DateTime.now();
       _category = ReceiptOcr.guessCategory(r.merchant);
       setState(() {
@@ -88,8 +92,9 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
   }
 
   void _save() {
-    final amount =
-        double.tryParse(_amount.text.replaceAll('.', '').replaceAll(',', '.')) ?? 0;
+    final amount = double.tryParse(
+            _amount.text.replaceAll('.', '').replaceAll(',', '.')) ??
+        0;
     if (_merchant.text.trim().isEmpty || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Mağaza adı ve tutar gerekli.')),
@@ -146,10 +151,11 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
           const SizedBox(height: 10),
           const Text(
             'Market fişinin fotoğrafını çek; uygulama fişteki yazıyı okuyup '
-            'tutarı, tarihi ve mağaza adını kendisi doldursun. Okuma telefonun '
+            'tutarı, tarihi ve mağaza adını kendisi doldursun. Okuma cihazın '
             'içinde yapılır, fiş hiçbir yere gönderilmez.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5, height: 1.5),
+            style: TextStyle(
+                color: AppColors.textSecondary, fontSize: 13.5, height: 1.5),
           ),
           const SizedBox(height: 28),
           if (!ReceiptOcr.isAvailable) ...[
@@ -157,7 +163,9 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
               color: AppColors.warning.withValues(alpha: 0.10),
               child: Row(children: [
                 const IconBadge(
-                    icon: Icons.info_outline, color: AppColors.warning, size: 38),
+                    icon: Icons.info_outline,
+                    color: AppColors.warning,
+                    size: 38),
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Text(
@@ -176,11 +184,14 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
               color: AppColors.danger.withValues(alpha: 0.08),
               child: Row(children: [
                 const IconBadge(
-                    icon: Icons.error_outline, color: AppColors.danger, size: 38),
+                    icon: Icons.error_outline,
+                    color: AppColors.danger,
+                    size: 38),
                 const SizedBox(width: 12),
                 Expanded(
                     child: Text(_error!,
-                        style: const TextStyle(fontSize: 12.5, color: AppColors.danger))),
+                        style: const TextStyle(
+                            fontSize: 12.5, color: AppColors.danger))),
               ]),
             ),
             const SizedBox(height: 16),
@@ -213,33 +224,47 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
           const SizedBox(height: 18),
           AppCard(
             color: AppColors.surfaceAlt,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: const [
-              Text('Daha iyi sonuç için',
-                  style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5)),
-              SizedBox(height: 8),
-              Text('• Fişi düz bir zemine koy ve tamamını kadraja al\n'
-                  '• Gölge düşmesin, mümkünse üstten çek\n'
-                  '• Buruşuk fişleri elinle düzelt',
-                  style: TextStyle(
-                      color: AppColors.textSecondary, fontSize: 12.5, height: 1.7)),
-            ]),
+            child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: const [
+                  Text('Daha iyi sonuç için',
+                      style: TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 13.5)),
+                  SizedBox(height: 8),
+                  Text(
+                      '• Fişi düz bir zemine koy ve tamamını kadraja al\n'
+                      '• Gölge düşmesin, mümkünse üstten çek\n'
+                      '• Buruşuk fişleri elinle düzelt',
+                      style: TextStyle(
+                          color: AppColors.textSecondary,
+                          fontSize: 12.5,
+                          height: 1.7)),
+                ]),
           ),
         ],
       );
 
-  Widget _reading() => const Center(
+  Widget _reading() => Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox(
+          const SizedBox(
             width: 46,
             height: 46,
-            child: CircularProgressIndicator(strokeWidth: 3, color: AppColors.primary),
+            child: CircularProgressIndicator(
+                strokeWidth: 3, color: AppColors.primary),
           ),
-          SizedBox(height: 20),
-          Text('Fiş okunuyor...',
+          const SizedBox(height: 20),
+          const Text('Fiş okunuyor...',
               style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
-          SizedBox(height: 6),
-          Text('Metin tanıma cihaz üzerinde çalışıyor',
-              style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
+          const SizedBox(height: 6),
+          Text(
+            // Tarayıcıda dil verisi ilk okumada indiği için biraz bekletiyor.
+            kIsWeb
+                ? 'Metin tanıma tarayıcıda çalışıyor, ilk okuma biraz sürebilir'
+                : 'Metin tanıma cihaz üzerinde çalışıyor',
+            textAlign: TextAlign.center,
+            style:
+                const TextStyle(color: AppColors.textSecondary, fontSize: 12.5),
+          ),
         ]),
       );
 
@@ -276,25 +301,32 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(14),
-            child: r.imagePath.isEmpty
-                ? Image.asset('assets/ornek_fis.png',
+            child: r.imageBytes != null
+                ? Image.memory(r.imageBytes!,
                     width: 104, height: 140, fit: BoxFit.cover)
-                : Image.file(File(r.imagePath),
-                    width: 104, height: 140, fit: BoxFit.cover),
+                : r.imagePath.isEmpty
+                    ? Image.asset('assets/ornek_fis.png',
+                        width: 104, height: 140, fit: BoxFit.cover)
+                    : Image.file(File(r.imagePath),
+                        width: 104, height: 140, fit: BoxFit.cover),
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               TextField(
                 controller: _merchant,
                 decoration: const InputDecoration(
-                    labelText: 'Mağaza', prefixIcon: Icon(Icons.store_outlined)),
+                    labelText: 'Mağaza',
+                    prefixIcon: Icon(Icons.store_outlined)),
               ),
               const SizedBox(height: 12),
               TextField(
                 controller: _amount,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: const InputDecoration(labelText: 'Tutar', suffixText: '₺'),
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                decoration:
+                    const InputDecoration(labelText: 'Tutar', suffixText: '₺'),
               ),
             ]),
           ),
@@ -323,10 +355,12 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
                   size: 20, color: AppColors.textSecondary),
               const SizedBox(width: 12),
               const Text('Tarih',
-                  style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
+                  style:
+                      TextStyle(color: AppColors.textSecondary, fontSize: 14)),
               const Spacer(),
               Text(Fmt.date(_date),
-                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w700, fontSize: 14)),
               const Icon(Icons.chevron_right, color: AppColors.textMuted),
             ]),
           ),
@@ -354,7 +388,8 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
           decoration: const InputDecoration(
               labelText: 'Ödeme kartı', prefixIcon: Icon(Icons.credit_card)),
           items: [
-            const DropdownMenuItem<String?>(value: null, child: Text('Nakit / belirtilmedi')),
+            const DropdownMenuItem<String?>(
+                value: null, child: Text('Nakit / belirtilmedi')),
             ...store.cards.map((c) => DropdownMenuItem<String?>(
                   value: c.id,
                   child: Text('${c.bankName} ••${c.last4}'),
@@ -373,7 +408,8 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
               initiallyExpanded: _showRaw,
               onExpansionChanged: (v) => setState(() => _showRaw = v),
               title: const Text('Fişten okunan ham metin',
-                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
+                  style:
+                      TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600)),
               children: [
                 Container(
                   width: double.infinity,
@@ -386,7 +422,9 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
                   child: Text(
                     r.rawText.isEmpty ? '(metin bulunamadı)' : r.rawText,
                     style: const TextStyle(
-                        fontSize: 11, height: 1.45, color: AppColors.textSecondary),
+                        fontSize: 11,
+                        height: 1.45,
+                        color: AppColors.textSecondary),
                   ),
                 ),
               ],

@@ -59,43 +59,49 @@ class NotificationsScreen extends StatelessWidget {
                 ...items.map((n) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: AppCard(
-                        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          IconBadge(icon: n.icon, color: n.color, size: 44),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(children: [
-                                    Expanded(
-                                      child: Text(n.title,
-                                          style: TextStyle(
-                                            fontWeight:
-                                                n.unread ? FontWeight.w700 : FontWeight.w600,
-                                            fontSize: 14.5,
-                                          )),
-                                    ),
-                                    if (n.unread)
-                                      Container(
-                                        width: 8,
-                                        height: 8,
-                                        decoration: const BoxDecoration(
-                                            color: AppColors.primary, shape: BoxShape.circle),
-                                      ),
-                                  ]),
-                                  const SizedBox(height: 4),
-                                  Text(n.body,
-                                      style: const TextStyle(
-                                          color: AppColors.textSecondary,
-                                          fontSize: 12.5,
-                                          height: 1.35)),
-                                  const SizedBox(height: 6),
-                                  Text(_ago(n.date),
-                                      style: const TextStyle(
-                                          color: AppColors.textMuted, fontSize: 11)),
-                                ]),
-                          ),
-                        ]),
+                        child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              IconBadge(icon: n.icon, color: n.color, size: 44),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Row(children: [
+                                        Expanded(
+                                          child: Text(n.title,
+                                              style: TextStyle(
+                                                fontWeight: n.unread
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w600,
+                                                fontSize: 14.5,
+                                              )),
+                                        ),
+                                        if (n.unread)
+                                          Container(
+                                            width: 8,
+                                            height: 8,
+                                            decoration: const BoxDecoration(
+                                                color: AppColors.primary,
+                                                shape: BoxShape.circle),
+                                          ),
+                                      ]),
+                                      const SizedBox(height: 4),
+                                      Text(n.body,
+                                          style: const TextStyle(
+                                              color: AppColors.textSecondary,
+                                              fontSize: 12.5,
+                                              height: 1.35)),
+                                      const SizedBox(height: 6),
+                                      Text(_ago(n.date),
+                                          style: const TextStyle(
+                                              color: AppColors.textMuted,
+                                              fontSize: 11)),
+                                    ]),
+                              ),
+                            ]),
                       ),
                     )),
               ],

@@ -54,5 +54,24 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js" async></script>
+
+  <!-- Fiş okuma: tarayıcıda çalışan metin tanıma. Görsel sunucuya gitmez. -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js"></script>
+  <script>
+    let _ocrWorker = null;
+    window.networthOcr = async function (dataUrl) {
+      try {
+        if (!_ocrWorker) {
+          // İlk çağrıda Türkçe dil verisi indirilir ve bellekte tutulur.
+          _ocrWorker = await Tesseract.createWorker('tur');
+        }
+        const result = await _ocrWorker.recognize(dataUrl);
+        return result.data.text || '';
+      } catch (e) {
+        console.error('OCR hatası', e);
+        return '';
+      }
+    };
+  </script>
 </body>
 </html>

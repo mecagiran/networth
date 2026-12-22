@@ -30,7 +30,8 @@ class DebtListScreen extends StatelessWidget {
               IconButton(
                 icon: const Icon(Icons.add_circle_outline),
                 tooltip: 'Borç ekle',
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.debtForm),
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.debtForm),
               ),
               const SizedBox(width: 8),
             ],
@@ -40,31 +41,38 @@ class DebtListScreen extends StatelessWidget {
             children: [
               AppCard(
                 padding: const EdgeInsets.all(18),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Text('Kalan Toplam Borç',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                  const SizedBox(height: 6),
-                  Text(Fmt.money(store.totalDebts),
-                      style: const TextStyle(
-                          fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.danger)),
-                  const SizedBox(height: 16),
-                  ProgressBar(
-                    value: totalAmount == 0 ? 0 : totalPaid / totalAmount,
-                    color: AppColors.primary,
-                    height: 10,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Text('Ödenen: ${Fmt.money(totalPaid)}',
-                        style: const TextStyle(color: AppColors.primary, fontSize: 12.5)),
-                    const Spacer(),
-                    Text(
-                        totalAmount == 0
-                            ? '-'
-                            : '%${(totalPaid / totalAmount * 100).toStringAsFixed(0)} tamamlandı',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12.5)),
-                  ]),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Kalan Toplam Borç',
+                          style: TextStyle(
+                              color: AppColors.textSecondary, fontSize: 13)),
+                      const SizedBox(height: 6),
+                      Text(Fmt.money(store.totalDebts),
+                          style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.danger)),
+                      const SizedBox(height: 16),
+                      ProgressBar(
+                        value: totalAmount == 0 ? 0 : totalPaid / totalAmount,
+                        color: AppColors.primary,
+                        height: 10,
+                      ),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Text('Ödenen: ${Fmt.money(totalPaid)}',
+                            style: const TextStyle(
+                                color: AppColors.primary, fontSize: 12.5)),
+                        const Spacer(),
+                        Text(
+                            totalAmount == 0
+                                ? '-'
+                                : '%${(totalPaid / totalAmount * 100).toStringAsFixed(0)} tamamlandı',
+                            style: const TextStyle(
+                                color: AppColors.textMuted, fontSize: 12.5)),
+                      ]),
+                    ]),
               ),
               const SizedBox(height: 12),
               Row(children: [
@@ -95,7 +103,8 @@ class DebtListScreen extends StatelessWidget {
                 const EmptyState(
                   icon: Icons.credit_card_off_outlined,
                   title: 'Hiç borcun yok',
-                  message: 'Harika! Yeni bir borç kaydı eklemek için + butonunu kullan.',
+                  message:
+                      'Harika! Yeni bir borç kaydı eklemek için + butonunu kullan.',
                 )
               else
                 ...debts.map((d) => Padding(
@@ -106,7 +115,8 @@ class DebtListScreen extends StatelessWidget {
           ),
           floatingActionButton: embedded
               ? FloatingActionButton(
-                  onPressed: () => Navigator.pushNamed(context, AppRoutes.debtForm),
+                  onPressed: () =>
+                      Navigator.pushNamed(context, AppRoutes.debtForm),
                   backgroundColor: AppColors.primary,
                   foregroundColor: AppColors.onPrimary,
                   child: const Icon(Icons.add),
@@ -133,33 +143,41 @@ class _DebtRow extends StatelessWidget {
       ),
       child: Column(children: [
         Row(children: [
-          const IconBadge(icon: Icons.credit_card, color: AppColors.danger, size: 46),
+          const IconBadge(
+              icon: Icons.credit_card, color: AppColors.danger, size: 46),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(debt.name,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 15),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis),
               const SizedBox(height: 3),
               Text(debt.creditor,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 12)),
             ]),
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(Fmt.money(debt.remaining),
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                style:
+                    const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
             const SizedBox(height: 3),
             Text('kalan',
-                style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
+                style:
+                    const TextStyle(color: AppColors.textMuted, fontSize: 11)),
           ]),
         ]),
         const SizedBox(height: 14),
         ProgressBar(value: debt.progress, color: AppColors.primary, height: 6),
         const SizedBox(height: 10),
         Row(children: [
-          Text('${debt.paidInstallments}/${debt.totalInstallments} taksit ödendi',
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+          Text(
+              '${debt.paidInstallments}/${debt.totalInstallments} taksit ödendi',
+              style: const TextStyle(
+                  color: AppColors.textSecondary, fontSize: 12)),
           const Spacer(),
           Icon(Icons.schedule,
               size: 13, color: soon ? AppColors.warning : AppColors.textMuted),

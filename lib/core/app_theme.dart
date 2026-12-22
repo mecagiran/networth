@@ -151,16 +151,19 @@ class AppTheme {
       // Yazı rengini apply() belirler. copyWith'e sıfırdan bir TextStyle
       // verilirse renk kaybolup metin görünmez oluyor; bu yüzden mevcut
       // stilin üzerine ekleme yapılıyor.
-      textTheme: text.copyWith(bodyMedium: text.bodyMedium?.copyWith(height: 1.45)),
+      textTheme:
+          text.copyWith(bodyMedium: text.bodyMedium?.copyWith(height: 1.45)),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
-        hintStyle: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w400),
+        hintStyle: const TextStyle(
+            color: AppColors.textMuted, fontWeight: FontWeight.w400),
         labelStyle: const TextStyle(color: AppColors.textSecondary),
         floatingLabelStyle: const TextStyle(
             color: AppColors.primary, fontWeight: FontWeight.w600),
         prefixIconColor: AppColors.textMuted,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+        contentPadding:
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
         border: _inputBorder(AppColors.border),
         enabledBorder: _inputBorder(AppColors.border),
         focusedBorder: _inputBorder(AppColors.primary, width: 1.6),
@@ -174,7 +177,9 @@ class AppTheme {
           elevation: 0,
           minimumSize: const Size.fromHeight(54),
           textStyle: const TextStyle(
-              fontFamily: 'Jakarta', fontSize: 15.5, fontWeight: FontWeight.w700),
+              fontFamily: 'Jakarta',
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700),
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.md)),
         ),
@@ -194,10 +199,12 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.primary,
-          textStyle: const TextStyle(fontFamily: 'Jakarta', fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(
+              fontFamily: 'Jakarta', fontWeight: FontWeight.w600),
         ),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.border, space: 1, thickness: 1),
+      dividerTheme: const DividerThemeData(
+          color: AppColors.border, space: 1, thickness: 1),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surface,
         elevation: 0,
@@ -212,7 +219,9 @@ class AppTheme {
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.textPrimary,
         contentTextStyle: const TextStyle(
-            fontFamily: 'Jakarta', color: Colors.white, fontWeight: FontWeight.w500),
+            fontFamily: 'Jakarta',
+            color: Colors.white,
+            fontWeight: FontWeight.w500),
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppRadius.sm)),

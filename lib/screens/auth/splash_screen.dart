@@ -11,7 +11,8 @@ class SplashScreen extends StatefulWidget {
   State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
+class _SplashScreenState extends State<SplashScreen>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
@@ -49,28 +50,33 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
             opacity: fade,
             child: ScaleTransition(
               scale: Tween<double>(begin: 0.8, end: 1).animate(fade),
-              child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: Image.asset('assets/app_icon.png', width: 112, height: 112),
-                ),
-                const SizedBox(height: 24),
-                const Text('NetWorth',
-                    style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: AppColors.textPrimary)),
-                const SizedBox(height: 8),
-                const Text('Tüm paran tek ekranda',
-                    style: TextStyle(color: AppColors.textSecondary, fontSize: 15)),
-                const SizedBox(height: 48),
-                const SizedBox(
-                  width: 28,
-                  height: 28,
-                  child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
-                ),
-              ]),
+              child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: Image.asset('assets/app_icon.png',
+                          width: 112, height: 112),
+                    ),
+                    const SizedBox(height: 24),
+                    const Text('NetWorth',
+                        style: TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -0.5,
+                            color: AppColors.textPrimary)),
+                    const SizedBox(height: 8),
+                    const Text('Tüm paran tek ekranda',
+                        style: TextStyle(
+                            color: AppColors.textSecondary, fontSize: 15)),
+                    const SizedBox(height: 48),
+                    const SizedBox(
+                      width: 28,
+                      height: 28,
+                      child: CircularProgressIndicator(
+                          strokeWidth: 2.5, color: AppColors.primary),
+                    ),
+                  ]),
             ),
           ),
         ),

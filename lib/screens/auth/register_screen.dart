@@ -73,109 +73,131 @@ class _RegisterScreenState extends State<RegisterScreen> {
               constraints: const BoxConstraints(maxWidth: 420),
               child: Form(
                 key: _formKey,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  const Text('Birkaç adımda başla',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 6),
-                  const Text('Varlıklarını, borçlarını ve aboneliklerini tek yerden takip et.',
-                      style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
-                  const SizedBox(height: 26),
-                  TextFormField(
-                    controller: _nameCtrl,
-                    textCapitalization: TextCapitalization.words,
-                    decoration: const InputDecoration(
-                      labelText: 'Ad Soyad',
-                      prefixIcon: Icon(Icons.person_outline),
-                    ),
-                    validator: (v) =>
-                        (v == null || v.trim().length < 3) ? 'Ad soyad en az 3 karakter' : null,
-                  ),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _emailCtrl,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: const InputDecoration(
-                      labelText: 'E-posta',
-                      prefixIcon: Icon(Icons.mail_outline),
-                    ),
-                    validator: (v) {
-                      if (v == null || v.trim().isEmpty) return 'E-posta gerekli';
-                      if (!v.contains('@') || !v.contains('.')) return 'Geçerli bir e-posta gir';
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _passCtrl,
-                    obscureText: true,
-                    onChanged: (_) => setState(() {}),
-                    decoration: const InputDecoration(
-                      labelText: 'Şifre',
-                      prefixIcon: Icon(Icons.lock_outline),
-                    ),
-                    validator: (v) =>
-                        (v == null || v.length < 6) ? 'Şifre en az 6 karakter olmalı' : null,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(99),
-                        child: LinearProgressIndicator(
-                          value: strength,
-                          minHeight: 6,
-                          backgroundColor: AppColors.surfaceAlt,
-                          valueColor: AlwaysStoppedAnimation(strengthColor),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text('Birkaç adımda başla',
+                          style: TextStyle(
+                              fontSize: 22, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 6),
+                      const Text(
+                          'Varlıklarını, borçlarını ve aboneliklerini tek yerden takip et.',
+                          style: TextStyle(
+                              color: AppColors.textSecondary, fontSize: 14)),
+                      const SizedBox(height: 26),
+                      TextFormField(
+                        controller: _nameCtrl,
+                        textCapitalization: TextCapitalization.words,
+                        decoration: const InputDecoration(
+                          labelText: 'Ad Soyad',
+                          prefixIcon: Icon(Icons.person_outline),
+                        ),
+                        validator: (v) => (v == null || v.trim().length < 3)
+                            ? 'Ad soyad en az 3 karakter'
+                            : null,
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _emailCtrl,
+                        keyboardType: TextInputType.emailAddress,
+                        decoration: const InputDecoration(
+                          labelText: 'E-posta',
+                          prefixIcon: Icon(Icons.mail_outline),
+                        ),
+                        validator: (v) {
+                          if (v == null || v.trim().isEmpty) {
+                            return 'E-posta gerekli';
+                          }
+                          if (!v.contains('@') || !v.contains('.')) {
+                            return 'Geçerli bir e-posta gir';
+                          }
+                          return null;
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _passCtrl,
+                        obscureText: true,
+                        onChanged: (_) => setState(() {}),
+                        decoration: const InputDecoration(
+                          labelText: 'Şifre',
+                          prefixIcon: Icon(Icons.lock_outline),
+                        ),
+                        validator: (v) => (v == null || v.length < 6)
+                            ? 'Şifre en az 6 karakter olmalı'
+                            : null,
+                      ),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Expanded(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(99),
+                            child: LinearProgressIndicator(
+                              value: strength,
+                              minHeight: 6,
+                              backgroundColor: AppColors.surfaceAlt,
+                              valueColor: AlwaysStoppedAnimation(strengthColor),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Text(
+                          strength < 0.4
+                              ? 'Zayıf'
+                              : (strength < 0.75 ? 'Orta' : 'Güçlü'),
+                          style: TextStyle(
+                              color: strengthColor,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600),
+                        ),
+                      ]),
+                      const SizedBox(height: 14),
+                      TextFormField(
+                        controller: _pass2Ctrl,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Şifre tekrarı',
+                          prefixIcon: Icon(Icons.lock_reset_outlined),
+                        ),
+                        validator: (v) =>
+                            v != _passCtrl.text ? 'Şifreler eşleşmiyor' : null,
+                      ),
+                      const SizedBox(height: 8),
+                      Row(children: [
+                        Checkbox(
+                          value: _accepted,
+                          activeColor: AppColors.primary,
+                          onChanged: (v) =>
+                              setState(() => _accepted = v ?? false),
+                        ),
+                        const Expanded(
+                          child: Text(
+                              'Kullanım koşullarını ve gizlilik politikasını okudum, onaylıyorum.',
+                              style: TextStyle(
+                                  color: AppColors.textSecondary,
+                                  fontSize: 12.5)),
+                        ),
+                      ]),
+                      const SizedBox(height: 16),
+                      ElevatedButton(
+                        onPressed: _loading ? null : _submit,
+                        child: _loading
+                            ? const SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: AppColors.onPrimary))
+                            : const Text('Hesap Oluştur'),
+                      ),
+                      const SizedBox(height: 12),
+                      Center(
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(context),
+                          child: const Text('Zaten hesabım var, giriş yap'),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      strength < 0.4 ? 'Zayıf' : (strength < 0.75 ? 'Orta' : 'Güçlü'),
-                      style: TextStyle(color: strengthColor, fontSize: 12, fontWeight: FontWeight.w600),
-                    ),
-                  ]),
-                  const SizedBox(height: 14),
-                  TextFormField(
-                    controller: _pass2Ctrl,
-                    obscureText: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Şifre tekrarı',
-                      prefixIcon: Icon(Icons.lock_reset_outlined),
-                    ),
-                    validator: (v) => v != _passCtrl.text ? 'Şifreler eşleşmiyor' : null,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(children: [
-                    Checkbox(
-                      value: _accepted,
-                      activeColor: AppColors.primary,
-                      onChanged: (v) => setState(() => _accepted = v ?? false),
-                    ),
-                    const Expanded(
-                      child: Text('Kullanım koşullarını ve gizlilik politikasını okudum, onaylıyorum.',
-                          style: TextStyle(color: AppColors.textSecondary, fontSize: 12.5)),
-                    ),
-                  ]),
-                  const SizedBox(height: 16),
-                  ElevatedButton(
-                    onPressed: _loading ? null : _submit,
-                    child: _loading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(
-                                strokeWidth: 2.5, color: AppColors.onPrimary))
-                        : const Text('Hesap Oluştur'),
-                  ),
-                  const SizedBox(height: 12),
-                  Center(
-                    child: TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Zaten hesabım var, giriş yap'),
-                    ),
-                  ),
-                ]),
+                    ]),
               ),
             ),
           ),

@@ -80,7 +80,9 @@ class _MainShellState extends State<MainShell> {
           const SizedBox(height: 3),
           Text(label,
               style: TextStyle(
-                  color: color, fontSize: 11, fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
+                  color: color,
+                  fontSize: 11,
+                  fontWeight: active ? FontWeight.w700 : FontWeight.w500)),
         ]),
       ),
     );

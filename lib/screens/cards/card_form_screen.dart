@@ -52,14 +52,19 @@ class _CardFormScreenState extends State<CardFormScreen> {
   CreditCard get _preview => CreditCard(
         id: 'preview',
         bankName: _bank.text.trim().isEmpty ? 'Banka Adı' : _bank.text.trim(),
-        nickname: _nickname.text.trim().isEmpty ? 'Kredi Kartı' : _nickname.text.trim(),
+        nickname: _nickname.text.trim().isEmpty
+            ? 'Kredi Kartı'
+            : _nickname.text.trim(),
         last4: _last4.text.padRight(4, '•').substring(0, 4),
-        holder: _holder.text.trim().isEmpty ? 'KART SAHİBİ' : _holder.text.trim().toUpperCase(),
+        holder: _holder.text.trim().isEmpty
+            ? 'KART SAHİBİ'
+            : _holder.text.trim().toUpperCase(),
         brand: _brand,
         limit: _num(_limit),
         currentDebt: _num(_debt),
         minPayment: _num(_debt) * 0.2,
-        statementDate: DateTime(DateTime.now().year, DateTime.now().month, _statementDay),
+        statementDate:
+            DateTime(DateTime.now().year, DateTime.now().month, _statementDay),
         dueDate: DateTime(DateTime.now().year, DateTime.now().month, _dueDay),
         gradient: _themes[_theme],
       );
@@ -107,7 +112,9 @@ class _CardFormScreenState extends State<CardFormScreen> {
                 hintText: 'Örn. Yapı Kredi',
                 prefixIcon: Icon(Icons.account_balance_outlined),
               ),
-              validator: (v) => (v == null || v.trim().length < 2) ? 'Banka adı gerekli' : null,
+              validator: (v) => (v == null || v.trim().length < 2)
+                  ? 'Banka adı gerekli'
+                  : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
@@ -131,7 +138,8 @@ class _CardFormScreenState extends State<CardFormScreen> {
                     counterText: '',
                     prefixIcon: Icon(Icons.pin_outlined),
                   ),
-                  validator: (v) => (v == null || v.length != 4) ? '4 hane girin' : null,
+                  validator: (v) =>
+                      (v == null || v.length != 4) ? '4 hane girin' : null,
                 ),
               ),
               const SizedBox(width: 12),
@@ -140,7 +148,8 @@ class _CardFormScreenState extends State<CardFormScreen> {
                   initialValue: _brand,
                   decoration: const InputDecoration(labelText: 'Marka'),
                   items: CardBrand.values
-                      .map((b) => DropdownMenuItem(value: b, child: Text(b.label)))
+                      .map((b) =>
+                          DropdownMenuItem(value: b, child: Text(b.label)))
                       .toList(),
                   onChanged: (v) => setState(() => _brand = v ?? _brand),
                 ),
@@ -154,15 +163,19 @@ class _CardFormScreenState extends State<CardFormScreen> {
                 labelText: 'Kart sahibi',
                 prefixIcon: Icon(Icons.person_outline),
               ),
-              validator: (v) => (v == null || v.trim().length < 3) ? 'Ad soyad gerekli' : null,
+              validator: (v) => (v == null || v.trim().length < 3)
+                  ? 'Ad soyad gerekli'
+                  : null,
             ),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(
                 child: TextFormField(
                   controller: _limit,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Limit', suffixText: '₺'),
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                      labelText: 'Limit', suffixText: '₺'),
                   validator: (v) => _num(_limit) <= 0 ? 'Limit girin' : null,
                 ),
               ),
@@ -170,10 +183,13 @@ class _CardFormScreenState extends State<CardFormScreen> {
               Expanded(
                 child: TextFormField(
                   controller: _debt,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(labelText: 'Güncel borç', suffixText: '₺'),
-                  validator: (v) =>
-                      _num(_debt) > _num(_limit) ? 'Borç limitten büyük olamaz' : null,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                      labelText: 'Güncel borç', suffixText: '₺'),
+                  validator: (v) => _num(_debt) > _num(_limit)
+                      ? 'Borç limitten büyük olamaz'
+                      : null,
                 ),
               ),
             ]),
@@ -195,7 +211,9 @@ class _CardFormScreenState extends State<CardFormScreen> {
                       gradient: LinearGradient(colors: _themes[i]),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: _theme == i ? AppColors.textPrimary : Colors.transparent,
+                        color: _theme == i
+                            ? AppColors.textPrimary
+                            : Colors.transparent,
                         width: 2.5,
                       ),
                     ),
@@ -205,11 +223,13 @@ class _CardFormScreenState extends State<CardFormScreen> {
             ),
             const SizedBox(height: 20),
             Row(children: [
-              Expanded(child: _dayPicker('Ekstre günü', _statementDay,
-                  (v) => setState(() => _statementDay = v))),
+              Expanded(
+                  child: _dayPicker('Ekstre günü', _statementDay,
+                      (v) => setState(() => _statementDay = v))),
               const SizedBox(width: 12),
-              Expanded(child: _dayPicker('Son ödeme günü', _dueDay,
-                  (v) => setState(() => _dueDay = v))),
+              Expanded(
+                  child: _dayPicker('Son ödeme günü', _dueDay,
+                      (v) => setState(() => _dueDay = v))),
             ]),
             const SizedBox(height: 22),
             ElevatedButton.icon(
@@ -219,7 +239,8 @@ class _CardFormScreenState extends State<CardFormScreen> {
             ),
             const SizedBox(height: 10),
             OutlinedButton(
-                onPressed: () => Navigator.pop(context), child: const Text('Vazgeç')),
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Vazgeç')),
           ],
         ),
       ),
@@ -230,7 +251,9 @@ class _CardFormScreenState extends State<CardFormScreen> {
     return AppCard(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+        Text(label,
+            style:
+                const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
         DropdownButton<int>(
           value: value,
           isExpanded: true,

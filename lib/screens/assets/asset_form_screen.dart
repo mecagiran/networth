@@ -30,7 +30,8 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     // Türkçe sayı biçimini çevirir: "1.250,50" -> 1250.50
-    final value = double.parse(_valueCtrl.text.replaceAll('.', '').replaceAll(',', '.'));
+    final value =
+        double.parse(_valueCtrl.text.replaceAll('.', '').replaceAll(',', '.'));
     AppStore.instance.addAsset(Asset(
       id: AppStore.instance.newId(),
       name: _nameCtrl.text.trim(),
@@ -38,7 +39,14 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
       value: value,
       changePct: 0,
       note: _noteCtrl.text.trim(),
-      history: [value * 0.9, value * 0.94, value * 0.97, value * 0.98, value * 0.99, value],
+      history: [
+        value * 0.9,
+        value * 0.94,
+        value * 0.97,
+        value * 0.98,
+        value * 0.99,
+        value
+      ],
     ));
     Navigator.pop(context);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -71,20 +79,28 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                   onTap: () => setState(() => _type = t),
                   child: Container(
                     decoration: BoxDecoration(
-                      color: sel ? t.color.withValues(alpha: 0.16) : AppColors.surface,
+                      color: sel
+                          ? t.color.withValues(alpha: 0.16)
+                          : AppColors.surface,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: sel ? t.color : AppColors.border, width: sel ? 1.6 : 1),
+                      border: Border.all(
+                          color: sel ? t.color : AppColors.border,
+                          width: sel ? 1.6 : 1),
                     ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(t.icon, color: sel ? t.color : AppColors.textSecondary, size: 24),
-                      const SizedBox(height: 6),
-                      Text(t.label,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: sel ? t.color : AppColors.textSecondary,
-                          )),
-                    ]),
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(t.icon,
+                              color: sel ? t.color : AppColors.textSecondary,
+                              size: 24),
+                          const SizedBox(height: 6),
+                          Text(t.label,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: sel ? t.color : AppColors.textSecondary,
+                              )),
+                        ]),
                   ),
                 );
               }).toList(),
@@ -98,12 +114,15 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
                 hintText: 'Örn. Ziraat Vadesiz Hesap',
                 prefixIcon: Icon(Icons.label_outline),
               ),
-              validator: (v) => (v == null || v.trim().length < 2) ? 'Varlık adı gerekli' : null,
+              validator: (v) => (v == null || v.trim().length < 2)
+                  ? 'Varlık adı gerekli'
+                  : null,
             ),
             const SizedBox(height: 14),
             TextFormField(
               controller: _valueCtrl,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType:
+                  const TextInputType.numberWithOptions(decimal: true),
               decoration: const InputDecoration(
                 labelText: 'Güncel değer',
                 hintText: '0',
@@ -112,7 +131,8 @@ class _AssetFormScreenState extends State<AssetFormScreen> {
               ),
               validator: (v) {
                 if (v == null || v.trim().isEmpty) return 'Değer gerekli';
-                final parsed = double.tryParse(v.replaceAll('.', '').replaceAll(',', '.'));
+                final parsed =
+                    double.tryParse(v.replaceAll('.', '').replaceAll(',', '.'));
                 if (parsed == null) return 'Geçerli bir sayı gir';
                 if (parsed <= 0) return 'Değer sıfırdan büyük olmalı';
                 return null;

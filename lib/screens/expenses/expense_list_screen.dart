@@ -46,55 +46,71 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
               IconButton(
                 icon: const Icon(Icons.add_circle_outline),
                 tooltip: 'Elle gider ekle',
-                onPressed: () => Navigator.pushNamed(context, AppRoutes.expenseForm),
+                onPressed: () =>
+                    Navigator.pushNamed(context, AppRoutes.expenseForm),
               ),
               const SizedBox(width: 8),
             ],
           ),
           body: ListView(
-            padding: EdgeInsets.fromLTRB(16, 4, 16,
-                (widget.embedded ? 96 : 28) + MediaQuery.paddingOf(context).bottom),
+            padding: EdgeInsets.fromLTRB(
+                16,
+                4,
+                16,
+                (widget.embedded ? 96 : 28) +
+                    MediaQuery.paddingOf(context).bottom),
             children: [
               // --- Aylık bütçe durumu ---
               AppCard(
                 padding: const EdgeInsets.all(18),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    const Text('Bu Ayın Harcaması',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                    const Spacer(),
-                    Text('Bütçe ${Fmt.money(store.monthlyBudget)}',
-                        style: const TextStyle(color: AppColors.textMuted, fontSize: 12)),
-                  ]),
-                  const SizedBox(height: 6),
-                  Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(Fmt.money(store.expensesThisMonth),
-                        style: TextStyle(
-                            fontSize: 28, fontWeight: FontWeight.w800, color: barColor)),
-                    const SizedBox(width: 10),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Text('%${(usage * 100).toStringAsFixed(0)}',
-                          style: TextStyle(
-                              color: barColor, fontSize: 14, fontWeight: FontWeight.w700)),
-                    ),
-                  ]),
-                  const SizedBox(height: 14),
-                  ProgressBar(value: usage, color: barColor, height: 10),
-                  const SizedBox(height: 8),
-                  Text(
-                    overBudget
-                        ? 'Bütçeyi ${Fmt.money(store.expensesThisMonth - store.monthlyBudget)} aştın.'
-                        : 'Bütçeden ${Fmt.money(store.monthlyBudget - store.expensesThisMonth)} kaldı.',
-                    style: TextStyle(color: barColor, fontSize: 12.5),
-                  ),
-                  const SizedBox(height: 14),
-                  OutlinedButton.icon(
-                    onPressed: () => _editBudget(context, store),
-                    icon: const Icon(Icons.tune, size: 18),
-                    label: const Text('Bütçeyi Değiştir'),
-                  ),
-                ]),
+                child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(children: [
+                        const Text('Bu Ayın Harcaması',
+                            style: TextStyle(
+                                color: AppColors.textSecondary, fontSize: 13)),
+                        const Spacer(),
+                        Text('Bütçe ${Fmt.money(store.monthlyBudget)}',
+                            style: const TextStyle(
+                                color: AppColors.textMuted, fontSize: 12)),
+                      ]),
+                      const SizedBox(height: 6),
+                      Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text(Fmt.money(store.expensesThisMonth),
+                                style: TextStyle(
+                                    fontSize: 28,
+                                    fontWeight: FontWeight.w800,
+                                    color: barColor)),
+                            const SizedBox(width: 10),
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: Text(
+                                  '%${(usage * 100).toStringAsFixed(0)}',
+                                  style: TextStyle(
+                                      color: barColor,
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700)),
+                            ),
+                          ]),
+                      const SizedBox(height: 14),
+                      ProgressBar(value: usage, color: barColor, height: 10),
+                      const SizedBox(height: 8),
+                      Text(
+                        overBudget
+                            ? 'Bütçeyi ${Fmt.money(store.expensesThisMonth - store.monthlyBudget)} aştın.'
+                            : 'Bütçeden ${Fmt.money(store.monthlyBudget - store.expensesThisMonth)} kaldı.',
+                        style: TextStyle(color: barColor, fontSize: 12.5),
+                      ),
+                      const SizedBox(height: 14),
+                      OutlinedButton.icon(
+                        onPressed: () => _editBudget(context, store),
+                        icon: const Icon(Icons.tune, size: 18),
+                        label: const Text('Bütçeyi Değiştir'),
+                      ),
+                    ]),
               ),
               const SizedBox(height: 22),
 
@@ -104,7 +120,9 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                 AppCard(
                   child: Column(children: [
                     DonutChart(
-                      data: {for (final e in byCategory.entries) e.key.label: e.value},
+                      data: {
+                        for (final e in byCategory.entries) e.key.label: e.value
+                      },
                       colors: byCategory.keys.map((c) => c.color).toList(),
                       centerLabel: 'Toplam',
                       centerValue: Fmt.compact(
@@ -114,7 +132,9 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
                     const Divider(),
                     const SizedBox(height: 8),
                     ChartLegend(
-                      data: {for (final e in byCategory.entries) e.key.label: e.value},
+                      data: {
+                        for (final e in byCategory.entries) e.key.label: e.value
+                      },
                       colors: byCategory.keys.map((c) => c.color).toList(),
                     ),
                   ]),
@@ -148,7 +168,8 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
             ],
           ),
           floatingActionButton: FloatingActionButton.extended(
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.receiptScan),
+            onPressed: () =>
+                Navigator.pushNamed(context, AppRoutes.receiptScan),
             backgroundColor: AppColors.primary,
             foregroundColor: AppColors.onPrimary,
             icon: const Icon(Icons.document_scanner_outlined),
@@ -171,7 +192,8 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
           decoration: BoxDecoration(
             color: sel ? AppColors.primary : AppColors.surface,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: sel ? AppColors.primary : AppColors.border),
+            border:
+                Border.all(color: sel ? AppColors.primary : AppColors.border),
           ),
           child: Text(label,
               style: TextStyle(
@@ -185,7 +207,8 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
   }
 
   Future<void> _editBudget(BuildContext context, AppStore store) async {
-    final ctrl = TextEditingController(text: store.monthlyBudget.toStringAsFixed(0));
+    final ctrl =
+        TextEditingController(text: store.monthlyBudget.toStringAsFixed(0));
     final v = await showDialog<double>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -197,7 +220,8 @@ class _ExpenseListScreenState extends State<ExpenseListScreen> {
           decoration: const InputDecoration(suffixText: '₺'),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
+          TextButton(
+              onPressed: () => Navigator.pop(ctx), child: const Text('Vazgeç')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, double.tryParse(ctrl.text)),
             child: const Text('Kaydet'),
@@ -217,25 +241,30 @@ class _ExpenseRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = AppStore.instance.cardById(expense.cardId);
     return AppCard(
-      onTap: () => Navigator.push(context,
-          MaterialPageRoute(builder: (_) => ExpenseDetailScreen(expense: expense))),
+      onTap: () => Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (_) => ExpenseDetailScreen(expense: expense))),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       child: Row(children: [
         IconBadge(icon: expense.category.icon, color: expense.category.color),
         const SizedBox(width: 12),
         Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          child:
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(children: [
               Flexible(
                 child: Text(expense.merchant,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w600, fontSize: 15),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis),
               ),
               if (expense.fromReceipt) ...[
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: AppColors.primary.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(6),
@@ -257,7 +286,8 @@ class _ExpenseRow extends StatelessWidget {
             Text(
               '${expense.category.label} · ${Fmt.shortDate(expense.date)}'
               '${card == null ? '' : ' · ••${card.last4}'}',
-              style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+              style:
+                  const TextStyle(color: AppColors.textSecondary, fontSize: 12),
             ),
           ]),
         ),

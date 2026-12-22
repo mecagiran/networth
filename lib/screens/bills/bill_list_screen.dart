@@ -58,17 +58,22 @@ class _BillListScreenState extends State<BillListScreen>
               child: AppCard(
                 padding: const EdgeInsets.all(18),
                 child: Row(children: [
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Text('Ödenecek Toplam',
-                        style: TextStyle(color: AppColors.textSecondary, fontSize: 13)),
-                    const SizedBox(height: 6),
-                    Text(Fmt.moneyDetailed(store.unpaidBillsTotal),
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
-                  ]),
+                  Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('Ödenecek Toplam',
+                            style: TextStyle(
+                                color: AppColors.textSecondary, fontSize: 13)),
+                        const SizedBox(height: 6),
+                        Text(Fmt.moneyDetailed(store.unpaidBillsTotal),
+                            style: const TextStyle(
+                                fontSize: 24, fontWeight: FontWeight.w800)),
+                      ]),
                   const Spacer(),
                   if (overdueCount > 0)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: AppColors.danger.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
@@ -91,8 +96,12 @@ class _BillListScreenState extends State<BillListScreen>
               child: TabBarView(
                 controller: _tab,
                 children: [
-                  _BillList(bills: unpaid, emptyText: 'Ödenecek faturan yok. Tebrikler!'),
-                  _BillList(bills: paid, emptyText: 'Henüz ödenmiş fatura kaydı yok.'),
+                  _BillList(
+                      bills: unpaid,
+                      emptyText: 'Ödenecek faturan yok. Tebrikler!'),
+                  _BillList(
+                      bills: paid,
+                      emptyText: 'Henüz ödenmiş fatura kaydı yok.'),
                 ],
               ),
             ),
@@ -153,12 +162,15 @@ class _BillRow extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            child:
+                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(bill.name,
-                  style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 15)),
               const SizedBox(height: 3),
               Text(bill.provider,
-                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 12)),
+                  style: const TextStyle(
+                      color: AppColors.textSecondary, fontSize: 12)),
               const SizedBox(height: 4),
               Row(children: [
                 Icon(bill.isPaid ? Icons.check_circle : Icons.schedule,
@@ -168,7 +180,9 @@ class _BillRow extends StatelessWidget {
                         : (overdue ? AppColors.danger : AppColors.textMuted)),
                 const SizedBox(width: 4),
                 Text(
-                  bill.isPaid ? 'Ödendi · ${Fmt.shortDate(bill.dueDate)}' : Fmt.relativeDays(bill.dueDate),
+                  bill.isPaid
+                      ? 'Ödendi · ${Fmt.shortDate(bill.dueDate)}'
+                      : Fmt.relativeDays(bill.dueDate),
                   style: TextStyle(
                     fontSize: 11.5,
                     color: bill.isPaid
@@ -184,7 +198,8 @@ class _BillRow extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 15,
-                color: bill.isPaid ? AppColors.textMuted : AppColors.textPrimary,
+                color:
+                    bill.isPaid ? AppColors.textMuted : AppColors.textPrimary,
               )),
         ]),
       ),
