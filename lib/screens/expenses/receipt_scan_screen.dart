@@ -53,6 +53,15 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
         setState(() => _stage = _Stage.intro);
         return;
       }
+      if (ReceiptOcr.instance.modelHazirDegil) {
+        // Android ilk kullanimda tanima modelini indiriyor olabilir.
+        setState(() {
+          _stage = _Stage.intro;
+          _error = 'Metin tanıma bileşeni ilk kullanımda indiriliyor. '
+              'Bağlantın varsa birkaç saniye sonra tekrar dene.';
+        });
+        return;
+      }
       _merchant.text = r.merchant ?? '';
       _amount.text = r.total == null
           ? ''
@@ -67,8 +76,8 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
       if (!mounted) return;
       setState(() {
         _stage = _Stage.intro;
-        _error = 'Metin tanıma bu cihazda kullanılamıyor. Tutarı ve mağaza '
-            'adını harcama ekranından elle girebilirsin.';
+        _error = 'Fiş okunamadı. Tutarı ve mağaza adını harcama ekranından '
+            'elle girebilirsin.';
       });
     }
   }

@@ -81,9 +81,34 @@ class ReceiptOcr {
       // Metin tanıma yok: fotoğraf kaydedilir, alanları kullanıcı doldurur.
       return ReceiptResult(rawText: '', imagePath: saved);
     }
-    final text = await _recognizer.processImage(InputImage.fromFilePath(saved));
-    return parse(text.text, saved);
+    final text = await _read(saved);
+    if (text == null) {
+      // Model hazir degil: fotograf duruyor, alanlari kullanici doldurur.
+      return ReceiptResult(rawText: '', imagePath: saved);
+    }
+    return parse(text, saved);
   }
+
+  /// Android'de metin tanima modeli APK ile gelmez; Play Services ilk
+  /// kullanimda indirir. Indirme surerken ilk cagri hata verdigi icin
+  /// kisa bir bekleyisle bir kez daha denenir.
+  Future<String?> _read(String path) async {
+    final image = InputImage.fromFilePath(path);
+    for (var deneme = 0; deneme < 2; deneme++) {
+      try {
+        final result = await _recognizer.processImage(image);
+        return result.text;
+      } catch (_) {
+        if (deneme == 0) await Future.delayed(const Duration(seconds: 4));
+      }
+    }
+    modelHazirDegil = true;
+    return null;
+  }
+
+  /// Son okuma, model indirilmedigi icin mi basarisiz oldu?
+  /// Ekranda dogru mesaji gosterebilmek icin tutulur.
+  bool modelHazirDegil = false;
 
   /// Fotoğrafı uygulamanın kendi klasörüne kopyalar; geçici dosya silinse de
   /// fiş görseli gider kaydında kalsın diye.
