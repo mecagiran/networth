@@ -41,24 +41,6 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
     super.dispose();
   }
 
-  Future<void> _runDemo() async {
-    setState(() {
-      _stage = _Stage.reading;
-      _error = null;
-    });
-    final r = await ReceiptOcr.instance.demo();
-    if (!mounted) return;
-    _merchant.text = r.merchant ?? '';
-    _amount.text =
-        r.total == null ? '' : r.total!.toStringAsFixed(2).replaceAll('.', ',');
-    _date = r.date ?? DateTime.now();
-    _category = ReceiptOcr.guessCategory(r.merchant);
-    setState(() {
-      _result = r;
-      _stage = _Stage.result;
-    });
-  }
-
   Future<void> _scan({required bool camera}) async {
     setState(() {
       _stage = _Stage.reading;
@@ -85,8 +67,8 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
       if (!mounted) return;
       setState(() {
         _stage = _Stage.intro;
-        _error = 'Metin tanıma bu cihazda kullanılamıyor. Gerçek telefonda '
-            'çalışır; burada "Örnek fiş ile dene" ile akışı görebilirsin.';
+        _error = 'Metin tanıma bu cihazda kullanılamıyor. Tutarı ve mağaza '
+            'adını harcama ekranından elle girebilirsin.';
       });
     }
   }
@@ -169,9 +151,9 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
                 const SizedBox(width: 12),
                 const Expanded(
                   child: Text(
-                    'Fiş okuma telefonun kamerasıyla çalışır; bu ortamda '
-                    '(tarayıcı / simülatör) metin tanıma kullanılamıyor. '
-                    'Akışı örnek fiş ile görebilirsin.',
+                    'Bu ortamda metin tanıma kullanılamıyor (iOS '
+                    'simülatöründe çalışmıyor). Gerçek telefonda ve tarayıcı '
+                    'sürümünde fiş okuma devrede.',
                     style: TextStyle(fontSize: 12.5, height: 1.4),
                   ),
                 ),
@@ -196,31 +178,17 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
             ),
             const SizedBox(height: 16),
           ],
-          if (ReceiptOcr.canPickPhoto) ...[
-            ElevatedButton.icon(
-              onPressed: () => _scan(camera: true),
-              icon: const Icon(Icons.photo_camera_outlined),
-              label: const Text('Kamera ile Çek'),
-            ),
-            const SizedBox(height: 10),
-            OutlinedButton.icon(
-              onPressed: () => _scan(camera: false),
-              icon: const Icon(Icons.photo_library_outlined),
-              label: const Text('Galeriden Seç'),
-            ),
-            const SizedBox(height: 10),
-          ] else
-            ElevatedButton.icon(
-              onPressed: _runDemo,
-              icon: const Icon(Icons.science_outlined),
-              label: const Text('Örnek Fiş ile Dene'),
-            ),
-          if (ReceiptOcr.canPickPhoto)
-            TextButton.icon(
-              onPressed: _runDemo,
-              icon: const Icon(Icons.science_outlined, size: 18),
-              label: const Text('Örnek fiş ile dene'),
-            ),
+          ElevatedButton.icon(
+            onPressed: () => _scan(camera: true),
+            icon: const Icon(Icons.photo_camera_outlined),
+            label: const Text('Kamera ile Çek'),
+          ),
+          const SizedBox(height: 10),
+          OutlinedButton.icon(
+            onPressed: () => _scan(camera: false),
+            icon: const Icon(Icons.photo_library_outlined),
+            label: const Text('Galeriden Seç'),
+          ),
           const SizedBox(height: 18),
           AppCard(
             color: AppColors.surfaceAlt,
@@ -304,11 +272,8 @@ class _ReceiptScanScreenState extends State<ReceiptScanScreen> {
             child: r.imageBytes != null
                 ? Image.memory(r.imageBytes!,
                     width: 104, height: 140, fit: BoxFit.cover)
-                : r.imagePath.isEmpty
-                    ? Image.asset('assets/ornek_fis.png',
-                        width: 104, height: 140, fit: BoxFit.cover)
-                    : Image.file(File(r.imagePath),
-                        width: 104, height: 140, fit: BoxFit.cover),
+                : Image.file(File(r.imagePath),
+                    width: 104, height: 140, fit: BoxFit.cover),
           ),
           const SizedBox(width: 14),
           Expanded(
